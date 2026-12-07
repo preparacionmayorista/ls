@@ -10159,7 +10159,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   const getJ = qs => fetch(API + '?' + qs, { cache: 'no-store' }).then(r => r.json());
   const codDe = t => { t = String(t || '').trim(); const m = t.match(/[?&]b=([^&#\s]+)/i); if (m) { try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; } } return t.toUpperCase().replace(/\s+/g, ''); };
   // fechas de la planilla: «dd/MM/yyyy HH:mm(:ss)»
-  const fecha = t => { const m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : null; };
+  const fecha = t => { const m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/); return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : null; };
   const dur = ms => { const h = Math.max(0, ms) / 36e5; return h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? Math.floor(h) + ' h ' + Math.round((h % 1) * 60) + ' min' : Math.floor(h / 24) + ' d ' + Math.round(h % 24) + ' h'; };
 
   // ---------- ingreso ----------
@@ -10215,16 +10215,20 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     getJ('accion=etq&cod=' + encodeURIComponent(c) + '&k=' + encodeURIComponent(ses.k)).then(r => {
       if (r.salir) { ses = null; LS.set('ses', null); return login(c); }
       if (!r.ok) { pintar(top() + '<div class="card"><b>' + esc(r.error || 'No se encontró.') + '</b></div><button class="btn pri" id="otro">Escanear otro</button>'); enlazarSalir(); $('otro').onclick = escanear; return; }
-      const d = r.datos || {}, cr = fecha(r.creada), ms = cr ? Date.now() - cr : null, h = ms == null ? 0 : ms / 36e5, niv = h < 24 ? 'v' : h < 48 ? 'a' : 'r';
+      // tiempo en el PLAYÓN según la web: desde el ingreso hasta el retiro (o hasta ahora si sigue ahí)
+      const d = r.datos || {}, py = r.playon || {}, ing = fecha(py.ingreso) || fecha(r.creada), ret = py.estado === 'RETIRADO' ? fecha(py.retiro) : null;
+      const ms = ing ? (ret || Date.now()) - ing : null, h = ms == null ? 0 : ms / 36e5, niv = h < 24 ? 'v' : h < 48 ? 'a' : 'r';
+      const EST = { EN_PLAYON: 'En el playón', RETIRADO: 'Retirado', DERIVADO: 'Derivado' };
       const sal = r.cargado ? fecha(r.cargado.hora) : null, ent = r.entregado ? fecha(r.entregado.hora) : null;
       const fila = (k, v) => v === '' || v == null ? '' : '<span>' + k + '</span><b>' + esc(v) + '</b>';
       pintar(top() +
         (r.estado !== 'ACTIVA' ? '<div class="card" style="box-shadow:inset 0 0 0 1.5px rgba(240,113,134,.6)"><span class="tag">Etiqueta anulada</span><p class="mini" style="margin:8px 0 0">' + (r.reemplazo ? 'Reemplazada por <b style="color:#fff">' + esc(r.reemplazo) + '</b>.' : 'No tiene una etiqueta vigente.') + '</p></div>' : '') +
         (ent ? '<div class="tiempo d"><small>Entregado hace</small><b>' + dur(Date.now() - ent) + '</b><span>' + esc(r.entregado.hora) + '</span></div>'
           : sal ? '<div class="tiempo d"><small>Despachado hace</small><b>' + dur(Date.now() - sal) + '</b><span>' + esc(r.cargado.reparto || r.cargado.hora) + '</span></div>'
-          : '<div class="tiempo ' + niv + '"><small>Tiempo en el depósito</small><b>' + (ms == null ? '—' : dur(ms)) + '</b><span>Etiqueta emitida el ' + esc(String(r.creada || '').slice(0, 16)) + '</span></div>') +
+          : ret ? '<div class="tiempo d"><small>Retirado del playón hace</small><b>' + dur(Date.now() - ret) + '</b><span>Estuvo ' + (ms == null ? '—' : dur(ms)) + ' en el playón · retiro ' + esc(String(py.retiro).slice(0, 16)) + '</span></div>'
+          : '<div class="tiempo ' + niv + '"><small>Tiempo en el playón</small><b>' + (ms == null ? '—' : dur(ms)) + '</b><span>En el playón desde el ' + esc(String(py.ingreso || r.creada || '').slice(0, 16)) + '</span></div>') +
         '<div class="card res"><div class="cod">' + esc(r.c) + ' · ' + (r.unidad === 'PALLET' ? 'PALLET ' : 'BULTO ') + r.n + '/' + r.total + '</div><h2>' + esc(r.cliente) + '</h2><p class="mini" style="margin:0 0 12px">' + esc([r.pedido, r.remito ? 'Remito ' + r.remito : ''].filter(Boolean).join(' · ')) + '</p>' +
-        '<div class="dl">' + fila('Destino', d.dst) + fila('Dirección', d.dir) + fila('Método', d.met) + fila('Bultos totales', d.bt) + (d.bc != null && d.bc !== '' ? fila('Completos · Parciales', d.bc + ' · ' + (d.bp || 0)) : '') + fila('Verificado por', d.ver) + '</div></div>' +
+        '<div class="dl">' + fila('Estado', (EST[py.estado] || py.estado || '') + (py.estado !== 'RETIRADO' && py.ubicacion ? ' · ' + py.ubicacion : '')) + (py.transporte ? fila('Transporte', py.transporte) : '') + fila('Destino', d.dst) + fila('Dirección', d.dir) + fila('Método', d.met) + fila('Bultos totales', d.bt) + (d.bc != null && d.bc !== '' ? fila('Completos · Parciales', d.bc + ' · ' + (d.bp || 0)) : '') + fila('Verificado por', d.ver) + '</div></div>' +
         '<button class="btn pri" id="otro">Escanear otro</button>');
       enlazarSalir(); $('otro').onclick = escanear;
     }).catch(() => { pintar(top() + '<div class="card"><b>Sin señal</b><p class="mini" style="margin:4px 0 0">No se pudo consultar ' + esc(c) + '.</p></div><button class="btn pri" id="re">Reintentar</button><button class="btn" id="otro" style="margin-top:8px">Escanear otro</button>'); enlazarSalir(); $('re').onclick = () => ver(c); $('otro').onclick = escanear; });
