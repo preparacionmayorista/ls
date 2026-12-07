@@ -10212,7 +10212,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   // ---------- resumen ----------
   function ver(c) {
     pintar(top() + '<div class="cargando">Buscando ' + esc(c) + '…</div>'); enlazarSalir();
-    getJ('accion=etq&c=' + encodeURIComponent(c) + '&k=' + encodeURIComponent(ses.k)).then(r => {
+    getJ('accion=etq&cod=' + encodeURIComponent(c) + '&k=' + encodeURIComponent(ses.k)).then(r => {
       if (r.salir) { ses = null; LS.set('ses', null); return login(c); }
       if (!r.ok) { pintar(top() + '<div class="card"><b>' + esc(r.error || 'No se encontró.') + '</b></div><button class="btn pri" id="otro">Escanear otro</button>'); enlazarSalir(); $('otro').onclick = escanear; return; }
       const d = r.datos || {}, cr = fecha(r.creada), ms = cr ? Date.now() - cr : null, h = ms == null ? 0 : ms / 36e5, niv = h < 24 ? 'v' : h < 48 ? 'a' : 'r';
@@ -10234,7 +10234,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   const q = new URLSearchParams(location.search), b = q.get('b') ? codDe(q.get('b')) : '';
   if (b) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   if (ses) { b ? ver(b) : escanear(); }
-  else if (b) { getJ('accion=etqPublica&c=' + encodeURIComponent(b)).then(p => login(b, p.ok ? p : null)).catch(() => login(b)); }
+  else if (b) { getJ('accion=etqPublica&cod=' + encodeURIComponent(b)).then(p => login(b, p.ok ? p : null)).catch(() => login(b)); }
   else login('');
   document.addEventListener('visibilitychange', () => { if (document.hidden) cerrarCam(); });
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
