@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0B0B0F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LS Handheld">
+<title>LS Handheld</title>
+<link rel="icon" href="icono-512.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<style>
+:root{ --bg:#0B0B0F; --card:#16161B; --card2:#121216; --linea:#22222A; --borde:#2A2A33; --ink:#F2F0F7; --muted:#A39FB0; --suave:#B9B3C7;
+  --vio:#8B3FD9; --viobg:#1E1528; --violin:#7A3FB0; --viotxt:#CD8CFF; --tono:#3A2352; --ok:#3DDC84; --okbg:#12201A; --oktxt:#7FE0A8;
+  --err:#FF6B6B; --errbg:#2A1215; --av:#FFC98A; --avbg:#2A1A0E;
+  --arr:env(safe-area-inset-top,0px); --aba:env(safe-area-inset-bottom,0px); }
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html{ background:var(--bg); -webkit-text-size-adjust:100%; }
+body{ margin:0; min-height:100vh; min-height:100dvh; background:var(--bg); color:var(--ink); font:400 15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif; overscroll-behavior-y:none; }
+button,input{ font:inherit; color:inherit; margin:0; }
+button{ border:0; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+button:active{ opacity:.75; } button:disabled{ opacity:.45; }
+main{ max-width:520px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; gap:12px; padding:calc(14px + var(--arr)) 18px calc(18px + var(--aba)); }
+.fila{ display:flex; align-items:center; gap:10px; } .cr{ flex:1; min-width:0; } .hueco{ flex:1; }
+.oc{ display:none !important; }
+h1{ font-size:28px; line-height:1.15; margin:6px 0 0; font-weight:700; }
+small,.mini{ font-size:12.5px; color:var(--muted); } p{ margin:0; }
+.cab{ min-height:48px; } .cab b{ display:block; font-size:19px; line-height:1.15; } .cab small{ display:block; }
+.logo{ width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:var(--viobg); color:var(--viotxt); font-weight:800; font-size:20px; flex:none; }
+.vol{ width:48px; height:48px; border-radius:14px; background:var(--card); font-size:30px; line-height:1; display:grid; place-items:center; padding:0 3px 4px 0; flex:none; }
+.quien{ background:var(--card); border-radius:12px; padding:9px 12px; font-size:13px; font-weight:600; max-width:46vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:54px; padding:0 16px; border-radius:16px; background:var(--vio); color:#fff; font-weight:700; font-size:16px; }
+.btn.sec{ background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--borde); } .btn.g{ min-height:58px; font-size:18px; }
+.btn.tono,.chi{ background:var(--tono); color:#E9D5FF; } .chi{ width:auto; min-height:44px; padding:0 14px; border-radius:12px; font-weight:700; font-size:14px; white-space:nowrap; flex:none; }
+.chi.pel{ background:var(--errbg); color:#FFB3B3; box-shadow:inset 0 0 0 1.5px #6B2A30; min-height:40px; font-size:13px; }
+.lnk{ background:none; color:var(--viotxt); font-weight:600; font-size:12.5px; padding:10px; margin:-6px -10px -6px 0; }
+.lab{ display:block; font-size:11.5px; font-weight:700; letter-spacing:.04em; color:var(--muted); margin-bottom:6px; }
+.campo{ width:100%; height:54px; padding:0 14px; border-radius:14px; border:1.5px solid var(--borde); background:var(--card2); color:var(--ink); font-weight:700; font-size:19px; outline:0; -webkit-appearance:none; appearance:none; }
+.campo::placeholder{ color:#6E6A7A; } .campo:focus{ border-color:var(--violin); } .campo:disabled{ opacity:.6; } .may{ text-transform:uppercase; } .may::placeholder{ text-transform:none; } .cen{ text-align:center; }
+.tar{ background:var(--card); border-radius:18px; padding:14px 16px; }
+.est{ border-radius:14px; padding:10px 14px; font-size:13px; font-weight:600; background:var(--okbg); color:var(--oktxt); display:flex; align-items:center; gap:8px; } .est i{ width:8px; height:8px; border-radius:50%; background:var(--ok); } .est.no{ background:var(--avbg); color:var(--av); } .est.no i{ background:var(--av); }
+.menu{ display:grid; grid-template-columns:1fr 1fr; gap:12px; } .menu button{ text-align:left; min-height:150px; padding:16px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--borde); display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+.menu button:first-child{ background:var(--viobg); box-shadow:inset 0 0 0 1.5px #4A2C6B; } .menu svg{ width:30px; height:30px; color:var(--viotxt); } .menu b{ font-size:17px; line-height:1.2; } .menu small{ color:var(--suave); }
+svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.nums b{ display:block; font-size:24px; line-height:1.2; } .nums .fila>div{ flex:1; }
+.esc{ min-height:64px; font-size:18px; } .esc svg{ width:26px; height:26px; }
+.av{ border-radius:14px; padding:11px 14px; font-weight:600; font-size:14px; } .av.e{ background:var(--errbg); color:#FF9A9A; } .av.o{ background:var(--okbg); color:var(--oktxt); } .av.a{ background:var(--avbg); color:var(--av); }
+.lista{ background:var(--card); border-radius:18px; overflow:hidden; } .lista>.tit{ display:flex; justify-content:space-between; padding:12px 16px 6px; font-size:12.5px; font-weight:700; color:var(--muted); }
+.vac{ padding:20px 16px; text-align:center; color:var(--muted); font-size:14px; }
+.lin{ padding:10px 10px 10px 16px; } .lin + .lin{ border-top:1px solid var(--linea); } .lin b,.mono{ font:700 16px ui-monospace,Menlo,monospace; } .lin small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .lin small.a{ color:var(--av); }
+.can{ display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:6px; } .can button{ width:44px; height:42px; border-radius:10px; background:var(--card2); font-size:19px; font-weight:700; } .can .n{ width:68px; background:#0F0F13; font-size:18px; } .can .x{ color:var(--err); font-size:16px; }
+.ped{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 10px 10px 14px; border-radius:16px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--borde); margin-top:8px; } .ped.on{ background:var(--viobg); box-shadow:inset 0 0 0 1.5px var(--violin); } .ped b{ font-size:17px; display:block; } .ped small{ display:block; }
+.hec{ display:flex; align-items:center; gap:8px; padding:8px 0; } .hec + .hec{ border-top:1px solid var(--linea); } .hec b{ font-size:14px; display:block; } .hec small{ display:block; font-size:12px; } .hec.an{ opacity:.55; } .hec em{ font-style:normal; font-size:12px; font-weight:600; color:var(--muted); } .hec em.i{ color:var(--oktxt); }
+.barra{ height:8px; border-radius:4px; background:#1F1F26; overflow:hidden; margin-top:6px; } .barra i{ display:block; height:100%; width:0; background:var(--vio); border-radius:4px; transition:width .25s; }
+.fal{ display:flex; gap:8px; align-items:center; padding:6px 0; } .fal b{ font-size:14px; font-weight:600; } .fal b,.fal small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .fal>span{ font-size:12px; color:var(--muted); font-weight:600; white-space:nowrap; }
+.res{ border-radius:20px; padding:14px 16px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--borde); } .res h4{ margin:0; font-size:16px; color:var(--suave); } .res h3{ margin:2px 0; font-size:21px; line-height:1.2; } .res p{ font-size:13px; color:var(--suave); }
+.res.t1{ background:#10221A; box-shadow:inset 0 0 0 1.5px #2E7A52; } .res.t1 h4{ color:#9AF0BF; } .res.t3{ background:var(--avbg); box-shadow:inset 0 0 0 1.5px #7A5226; } .res.t3 h4{ color:#FFD9A8; } .res p.ojo{ color:var(--av); font-weight:600; }
+/* ventanas */
+.velo{ position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.72); display:flex; align-items:flex-start; justify-content:center; padding:calc(12px + var(--arr)) 12px calc(12px + var(--aba)); overflow:auto; -webkit-overflow-scrolling:touch; }
+.vent{ width:100%; max-width:480px; background:var(--card); border-radius:22px; box-shadow:inset 0 0 0 1.5px var(--borde); padding:20px; display:flex; flex-direction:column; gap:12px; margin:auto 0; } .velo.arriba .vent{ margin:0; } .vent h2{ margin:0; font-size:19px; line-height:1.25; } .vent .fila>.btn{ padding:0 8px; font-size:15px; } .vent p{ color:var(--suave); font-size:14.5px; }
+.sku{ display:flex; flex-direction:column; gap:6px; max-height:34vh; overflow:auto; -webkit-overflow-scrolling:touch; } .sku button{ text-align:left; padding:10px 12px; border-radius:14px; background:var(--card2); flex:none; } .sku button small{ display:block; font-size:12px; } .sku button.on{ background:rgba(178,70,255,.22); box-shadow:inset 0 0 0 1.5px rgba(205,140,255,.7); } .sku button.man{ background:rgba(255,170,60,.12); box-shadow:inset 0 0 0 1.5px rgba(255,190,90,.55); font-weight:700; } .sku button.man small{ color:var(--av); font-weight:400; }
+/* cámara */
+#cam{ position:fixed; inset:0; z-index:30; background:#000; display:none; flex-direction:column; } #cam.on{ display:flex; }
+#cam .vis{ position:relative; flex:1; min-height:0; overflow:hidden; background:#000; } #cam video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+#cam .arr{ position:absolute; left:0; right:0; top:0; z-index:2; display:flex; align-items:center; gap:10px; padding:calc(10px + var(--arr)) 14px 26px; background:linear-gradient(rgba(0,0,0,.72),transparent); } #cam .arr b{ font-size:16px; } #cam .arr .cr>*{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #cam .arr small{ color:#D8D4E2; }
+#cam .bt{ background:rgba(22,22,27,.82); border-radius:12px; min-width:46px; height:44px; padding:0 13px; font-weight:700; font-size:14px; } #cam .bt.on{ background:var(--vio); }
+#mira{ position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); width:86%; max-width:430px; height:34%; max-height:230px; border-radius:20px; box-shadow:0 0 0 3px rgba(255,255,255,.85), 0 0 0 200vmax rgba(0,0,0,.38); transition:box-shadow .15s; } #mira.qr{ width:68%; max-width:300px; height:auto; max-height:none; aspect-ratio:1; }
+#mira.lee{ box-shadow:0 0 0 3px var(--viotxt), 0 0 0 200vmax rgba(0,0,0,.38); } #mira.bien{ box-shadow:0 0 0 6px var(--ok), 0 0 0 200vmax rgba(0,0,0,.38); } #mira.mal{ box-shadow:0 0 0 6px var(--err), 0 0 0 200vmax rgba(0,0,0,.38); }
+#camMsg{ position:absolute; left:20px; right:20px; bottom:14px; text-align:center; font-weight:600; font-size:14px; text-shadow:0 1px 4px #000; }
+#cam .abj{ padding:14px 16px calc(14px + var(--aba)); background:var(--bg); display:flex; flex-direction:column; gap:10px; } #cam .abj .res h3{ font-size:19px; }
+@media (max-width:400px){ #camX span{ display:none; } #cam .bt{ min-width:42px; padding:0 10px; } }
+@media (max-height:600px){ .menu button{ min-height:120px; } #mira{ height:42%; } }
+</style>
+</head>
+<body>
+<main id="m"></main>
+
+<div id="cam" role="dialog" aria-label="Cámara">
+  <div class="vis" id="camVis">
+    <video id="vid" playsinline muted autoplay></video>
+    <div id="mira"></div>
+    <div class="arr"><button class="bt" id="camX" aria-label="Volver">‹<span> Volver</span></button><div class="cr"><b id="camTit"></b><small id="camSub"></small></div>
+      <button class="bt oc" id="camZoom">1×</button><button class="bt oc" id="camLuz">Luz</button><button class="bt oc" id="camOtra" aria-label="Cambiar de cámara">⟳</button></div>
+    <div id="camMsg"></div>
+  </div>
+  <div class="abj"><div id="camRes"></div><button class="btn g esc" id="camBtn"></button><button class="btn sec oc" id="camFoto">Sacar una foto del código</button></div>
+  <input type="file" id="foto" accept="image/*" capture="environment" class="oc">
+</div>
+
+<script src="lector-2.2.4.js"></script>
+<script>
+(function () {
+  'use strict';
+  const VERSION = '1.0';
+  const INACTIVO_MIN = 10, OCULTO_MIN = 3;   // igual que en el handheld
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('hh_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('hh_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    del(k) { try { localStorage.removeItem('hh_' + k); } catch (e) {} }
+  };
+  const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+  const entero = (t, min, max) => { t = String(t == null ? '' : t).trim(); if (!/^\d{1,6}$/.test(t)) return null; const n = Number(t); return n >= min && n <= max ? n : null; };
+  const IC = {
+    bul: '<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>',
+    aud: '<svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8.5 14l2.5 2.5 4.5-5"/></svg>',
+    cod: '<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M11 9v6M13.5 9v6M16 9v6"/></svg>'
+  };
+
+  /* ==================== CONEXIÓN CON LA WEB (API_App.gs · la misma puerta que usa la app de Android) ==================== */
+  // El link no está escrito acá: esta página es pública. Viene en el QR de conexión y queda guardado en el teléfono.
+  const idDe = t => { const m = String(t || '').match(/(AKfyc[A-Za-z0-9_-]{30,200})/); return m ? m[1] : ''; };
+  let conexion = idDe(location.hash);
+  if (conexion) LS.set('conexion', conexion); else conexion = idDe(LS.get('conexion', ''));
+
+  class Falla extends Error { constructor(m, red) { super(m); this.red = !!red; } }   // red = no se sabe si el servidor llegó a recibirlo
+  async function llamar(fn, args, op) {
+    op = op || {};
+    if (!conexion) throw new Falla('Falta conectar la app.');
+    if (navigator.onLine === false) throw new Falla('Sin conexión: revisá el WiFi o los datos.');
+    const ctl = new AbortController(), reloj = setTimeout(() => ctl.abort(), op.ms || 60000);
+    let txt;
+    try {
+      const r = await fetch('https://script.google.com/macros/s/' + conexion + '/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: args || [], token: op.token != null ? op.token : ses ? ses.token : '' }), cache: 'no-store', credentials: 'omit', redirect: 'follow', signal: ctl.signal });
+      txt = await r.text();
+      if (!r.ok) throw new Falla('El servidor respondió ' + r.status + '.', true);
+    } catch (e) {
+      if (e instanceof Falla) throw e;
+      throw new Falla(e && e.name === 'AbortError' ? 'El servidor tardó demasiado.' : 'Se cortó la conexión.', true);
+    } finally { clearTimeout(reloj); }
+    let j; try { j = JSON.parse(txt); } catch (e) { throw new Falla('El servidor no respondió bien. Probá de nuevo.', true); }
+    if (!j || typeof j !== 'object') throw new Falla('El servidor no respondió bien. Probá de nuevo.', true);
+    if (!j.ok) throw new Falla(String(j.error || 'Error del servidor.'));
+    return j.r;
+  }
+  /** Llamada con sesión: si venció, vuelve a pedir el usuario. Devuelve undefined si mientras tanto se cerró la sesión. */
+  async function pedir(fn, args, op) {
+    const de = ses; if (!de) { salir(); return undefined; }
+    try { const r = await llamar(fn, args, op); return ses === de ? (r === undefined ? null : r) : undefined; }
+    catch (e) {
+      if (ses !== de) return undefined;
+      if (/^SESION_VENCIDA/.test(e.message)) { salir('Tu sesión venció. Volvé a ingresar' + (bor.lineas.length ? ' (el bulto no se perdió).' : '.')); return undefined; }
+      throw e;
+    }
+  }
+
+  /* ==================== SONIDO, SESIÓN Y BASE ==================== */
+  let audio = null;
+  const despertarAudio = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch (e) {} };
+  function sonar(ok) {
+    try {
+      if (!audio) return; const o = audio.createOscillator(), g = audio.createGain(); o.connect(g); g.connect(audio.destination);
+      o.frequency.value = ok ? 1250 : 220; o.type = ok ? 'sine' : 'square'; g.gain.value = ok ? 0.16 : 0.2; o.start(); o.stop(audio.currentTime + (ok ? 0.09 : 0.42));
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(ok ? 30 : [120, 70, 120]); } catch (e) {}
+  }
+
+  let ses = null, pantalla = '', ultimoUso = Date.now(), ocultoDesde = 0;   // la sesión vive solo en memoria: al cerrar la app hay que volver a ingresar
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { ultimoUso = Date.now(); despertarAudio(); }, { capture: true, passive: true }));
+  const SIN_USO = 'Se cerró la sesión porque la app quedó sin usar.';
+  const vencio = () => ses && (Date.now() - ultimoUso > INACTIVO_MIN * 60000 || (ocultoDesde && Date.now() - ocultoDesde > OCULTO_MIN * 60000));
+  setInterval(() => { if (vencio()) salir(SIN_USO + (bor.lineas.length ? ' El bulto que estabas armando no se perdió.' : '')); }, 20000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { ocultoDesde = Date.now(); Cam.pausar(); return; }
+    if (vencio()) salir(SIN_USO + (bor.lineas.length ? ' El bulto que estabas armando no se perdió.' : '')); else Cam.seguir();
+    ocultoDesde = 0; ultimoUso = Date.now();
+  });
+  function salir(aviso) {
+    const t = ses && ses.token; ses = null; mios = []; aud.items = null;
+    if (t) llamar('cerrarSesion', [], { token: t }).catch(() => {});
+    Cam.cerrar(true); cerrarVentanas(); pIngreso(aviso);
+  }
+
+  // base de artículos (BASE SKU., solo lectura): EAN → SKU y SKU → descripción
+  const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  let base = null;
+  function ponerBase(b) {
+    if (!b || !b.e || !b.s) return false;
+    const e = new Map(Object.entries(b.e)), s = new Map(Object.entries(b.s)), dv = new Map();
+    // hay EAN cargados sin el dígito verificador: se toleran igual que en el handheld
+    e.forEach((l, k) => { if (k.length >= 8) { const c = k.slice(0, -1), x = dv.get(c) || []; l.forEach(y => { if (!x.includes(y)) x.push(y); }); dv.set(c, x); } });
+    base = { e, s, dv, n: b.n || s.size, hora: b.hora || '', idx: null }; return true;
+  }
+  const indice = () => base.idx || (base.idx = [...base.s].map(([k, v]) => [k, k + ' ' + sinTildes(v)]));
+  const eanClave = v => String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+  const buscarEan = k => base.e.get(k) || base.dv.get(k) || (k.length >= 9 ? base.e.get(k.slice(0, -1)) : undefined);
+  const textoBase = () => base ? 'Base: ' + base.n + ' artículos · ' + base.hora : 'Base: no cargó';
+  let bajandoBase = null;
+  function actualizarBase(fresco) {
+    if (bajandoBase) return bajandoBase;
+    bajandoBase = pedir('bultosInicio', [!!fresco]).then(r => { if (r === undefined) return; if (!r || !ponerBase(r.base)) throw new Falla('La base vino vacía.'); LS.set('base', r.base); })
+      .finally(() => { bajandoBase = null; if ($('baseTxt')) $('baseTxt').textContent = textoBase(); });
+    return bajandoBase;
+  }
+
+  /** contador de lo hecho hoy en este teléfono */
+  const hoyClave = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const hoy = () => { const h = LS.get('hoy', null); return h && h.d === hoyClave() ? h : { d: hoyClave(), b: 0, p: 0 }; };
+  const sumarHoy = k => { const h = hoy(); h[k]++; LS.set('hoy', h); };
+
+  /* ==================== VENTANAS ==================== */
+  const cerrarVentanas = () => document.querySelectorAll('.velo').forEach(v => v.remove());
+  /** o = { titulo, texto, cuerpo (html), si, no, alSi: () => false para que no se cierre, alNo, arriba } */
+  function ventana(o) {
+    const v = document.createElement('div'); v.className = 'velo' + (o.arriba ? ' arriba' : '');
+    v.innerHTML = '<div class="vent" role="dialog"><h2>' + esc(o.titulo) + '</h2>' + (o.texto ? '<p>' + esc(o.texto) + '</p>' : '') + (o.cuerpo || '') +
+      '<div class="fila">' + (o.no === null ? '' : '<button class="btn sec" data-no>' + esc(o.no || 'Cancelar') + '</button>') + '<button class="btn" data-si>' + esc(o.si || 'Aceptar') + '</button></div></div>';
+    const cerrar = () => v.remove();
+    v.querySelector('[data-si]').onclick = () => { if (!o.alSi || o.alSi(v) !== false) cerrar(); };
+    const no = v.querySelector('[data-no]'); if (no) no.onclick = () => { cerrar(); if (o.alNo) o.alNo(); };
+    document.body.appendChild(v); return v;
+  }
+
+  /* ==================== CÁMARA ====================
+   * modo «uno»: lee un código y espera a que toques de nuevo (como el gatillo del lector: nunca suma dos veces solo).
+   * modo «seguido»: va leyendo sin parar (auditoría). Un mismo código se vuelve a tomar recién cuando salió de la imagen. */
+  const LINEALES = ['EAN-13', 'EAN-8', 'UPC-A', 'UPC-E', 'Code128', 'Code39', 'ITF'];
+  let lectorListo = null;
+  function prepararLector() {
+    if (!window.ZXingWASM) return Promise.reject(new Error('No cargó el lector de códigos. Cerrá la app y volvé a abrirla con señal.'));
+    if (!lectorListo) lectorListo = Promise.resolve(ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => new URL('lector-2.2.4.wasm', location.href.split('#')[0]).href }, fireImmediately: true })).catch(e => { lectorListo = null; throw new Error('No cargó el lector de códigos. Revisá la señal y probá de nuevo.'); });
+    return lectorListo;
+  }
+  /** UPC-E (código corto) → UPC-A, que es como figura en la base */
+  function upcE(t) {
+    if (!/^[01]\d{7}$/.test(t)) return t;
+    const d = t.slice(1, 7), u = d[5]; let c;
+    if (u <= '2') c = d.slice(0, 2) + u + '0000' + d.slice(2, 5); else if (u === '3') c = d.slice(0, 3) + '00000' + d.slice(3, 5); else if (u === '4') c = d.slice(0, 4) + '00000' + d[4]; else c = d.slice(0, 5) + '0000' + u;
+    return t[0] + c + t[7];
+  }
+  const leible = r => {
+    if (!r || r.isValid === false) return null; const t = String(r.text || '').trim(); if (!t) return null;
+    if (r.format === 'ITF' && !/^\d{14}$/.test(t)) return null;            // un ITF corto suele ser un pedazo de otro código
+    if ((r.format === 'Code39' || r.format === 'Code128') && t.length < 4) return null;
+    return { t: r.format === 'UPC-E' ? upcE(t) : t, f: r.format, p: r.position };
+  };
+  const Cam = (function () {
+    let st = null, op = null, leyendo = false, vuelta = 0, visto = {}, ultimo = {}, apagar = 0, zoom = 1, camaras = [], cual = LS.get('camara', ''), luz = false, abriendo = false, traba = null;
+    const lienzo = document.createElement('canvas');
+    const abierta = () => $('cam').classList.contains('on');
+    const pista = () => st && st.getVideoTracks()[0];
+    const viva = () => { const t = pista(); return !!(t && t.readyState === 'live'); };
+    function soltar() { clearTimeout(apagar); leyendo = false; if (st) st.getTracks().forEach(t => { t.onended = null; t.stop(); }); st = null; luz = false; $('vid').srcObject = null; }
+    const pedirStream = v => navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 } }, v) });
+    async function encender() {
+      if (viva()) { clearTimeout(apagar); const v = $('vid'); if (v.srcObject !== st) v.srcObject = st; await v.play().catch(() => {}); if (op && zoom !== op.zoom) await ponerZoom(op.zoom); botones(); return; }
+      soltar();
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw Object.assign(new Error('sin cámara'), { name: 'NoHay' });
+      let s;
+      try { s = await pedirStream(cual ? { deviceId: { exact: cual } } : { facingMode: { ideal: 'environment' } }); }
+      catch (e) { if (!cual || e.name === 'NotAllowedError') throw e; cual = ''; LS.del('camara'); s = await pedirStream({ facingMode: { ideal: 'environment' } }); }
+      if (!op) { s.getTracks().forEach(t => t.stop()); return; }          // se cerró mientras pedía el permiso
+      st = s; pista().onended = () => { if (abierta()) falla({ name: 'Cortada' }); };
+      const v = $('vid'); v.srcObject = st; await v.play().catch(() => {});
+      zoom = 1; if (op && op.zoom > 1) await ponerZoom(op.zoom);
+      try { camaras = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && !/front|frontal|delantera|user|truedepth/i.test(d.label)); } catch (e) { camaras = []; }
+      botones();
+    }
+    const puede = () => { try { return pista().getCapabilities() || {}; } catch (e) { return {}; } };
+    async function ponerZoom(z) { try { const c = puede().zoom; if (!c || z < c.min || z > c.max) { zoom = 1; return; } await pista().applyConstraints({ advanced: [{ zoom: z }] }); zoom = z; } catch (e) { zoom = 1; } }
+    function botones() {
+      const c = viva() ? puede() : {};
+      $('camZoom').classList.toggle('oc', !(c.zoom && c.zoom.max >= 2)); $('camZoom').textContent = zoom + '×';
+      $('camLuz').classList.toggle('oc', !c.torch); $('camLuz').classList.toggle('on', luz);
+      $('camOtra').classList.toggle('oc', camaras.length < 2);
+    }
+    const mira = c => { const m = $('mira'); m.classList.remove('lee', 'bien', 'mal'); if (c) m.classList.add(c); };
+    const msg = t => { $('camMsg').textContent = t || ''; };
+    function falla(e) {
+      leyendo = false; vuelta++; mira(''); soltar(); botones();
+      const n = e && e.name;
+      msg(n === 'NotAllowedError' ? 'La cámara está bloqueada para esta app' : n === 'Cortada' ? 'Se cortó la cámara' : n === 'Lector' ? e.message : 'No se pudo abrir la cámara');
+      $('camBtn').textContent = n === 'NotAllowedError' ? 'Volver a pedir permiso' : 'Abrir la cámara de nuevo'; $('camFoto').classList.toggle('oc', n === 'Lector');
+    }
+    /** apretar el gatillo */
+    async function disparar() {
+      if (!op || abriendo) return; abriendo = true;
+      const de = op; $('camFoto').classList.add('oc'); $('camBtn').disabled = true; $('camBtn').textContent = 'Abriendo la cámara…'; msg('');
+      try {
+        await encender(); if (op !== de) return;
+        try { await prepararLector(); } catch (e) { throw Object.assign(e, { name: 'Lector' }); }
+        if (op !== de) return;
+        visto = {}; if (!op.seguido) $('camRes').innerHTML = ''; leyendo = true; mira('lee'); msg(op.guia); boton(); ciclo(++vuelta);
+      } catch (e) { if (op === de) falla(e); }
+      finally { abriendo = false; $('camBtn').disabled = false; if (op && op !== de) disparar(); }   // se cerró y se volvió a abrir mientras arrancaba
+    }
+    const boton = () => { const b = $('camBtn'); b.innerHTML = op.seguido ? 'Listo' : leyendo ? 'Buscando el código…' : IC.cod + 'Escanear otro'; b.classList.toggle('sec', !!(op.seguido || leyendo)); };
+    /** el pedazo de la imagen que se ve adentro del recuadro */
+    function recorte() {
+      const v = $('vid'), vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
+      const a = $('camVis').getBoundingClientRect(), m = $('mira').getBoundingClientRect(); if (!a.width || !a.height) return null;
+      const s = Math.max(a.width / vw, a.height / vh), ox = (a.width - vw * s) / 2, oy = (a.height - vh * s) / 2, mx = m.width * .06, my = m.height * .06;
+      const x0 = Math.max(0, (m.left - a.left - mx - ox) / s), y0 = Math.max(0, (m.top - a.top - my - oy) / s);
+      const x1 = Math.min(vw, (m.right - a.left + mx - ox) / s), y1 = Math.min(vh, (m.bottom - a.top + my - oy) / s);
+      const w = Math.round(x1 - x0), h = Math.round(y1 - y0); if (w < 20 || h < 20) return null;
+      const k = Math.min(1, 1400 / Math.max(w, h)); lienzo.width = Math.round(w * k); lienzo.height = Math.round(h * k);
+      const c = lienzo.getContext('2d', { willReadFrequently: true }); c.drawImage(v, x0, y0, w, h, 0, 0, lienzo.width, lienzo.height);
+      return c.getImageData(0, 0, lienzo.width, lienzo.height);
+    }
+    const opciones = () => ({ formats: op.formatos, tryHarder: true, tryRotate: true, tryInvert: false, tryDownscale: true, maxNumberOfSymbols: 6 });
+    async function ciclo(mia) {
+      while (leyendo && op && mia === vuelta) {
+        let l = [];
+        try { const img = recorte(); if (img) l = (await ZXingWASM.readBarcodes(img, opciones())).map(leible).filter(Boolean); } catch (e) {}
+        if (!leyendo || !op || mia !== vuelta) return;
+        const ahora = Date.now();
+        if (op.seguido) {
+          l.forEach(x => { const antes = ultimo[x.t] || 0; ultimo[x.t] = ahora; if (ahora - antes > 2500) entregar(x.t); });
+        } else if (l.length) {
+          // el mismo código tiene que verse dos veces (en menos de 1 segundo); si hay varios en la imagen, gana el que está en la base
+          l.forEach(x => { const a = visto[x.t]; visto[x.t] = { n: a && ahora - a.h < 1000 ? a.n + 1 : 1, h: ahora }; });
+          const firmes = l.filter(x => visto[x.t].n >= (x.f === 'QRCode' ? 1 : 2)).sort((a, b) => centro(a) - centro(b));
+          const x = firmes.find(y => !op.sirve || op.sirve(y.t)) || firmes.find(y => visto[y.t].n >= 8);
+          if (x) { leyendo = false; vuelta++; entregar(x.t); if (op) boton(); return; }
+        }
+        await new Promise(z => setTimeout(z, 70));
+      }
+    }
+    const centro = x => { const p = x.p; if (!p) return 0; const cx = (p.topLeft.x + p.bottomRight.x) / 2 - lienzo.width / 2, cy = (p.topLeft.y + p.bottomRight.y) / 2 - lienzo.height / 2; return cx * cx + cy * cy; };
+    let tMira = 0;
+    function entregar(t) {
+      ultimoUso = Date.now(); const r = op.alLeer(t); if (!op) return;      // alLeer puede cerrar la cámara
+      mira(r && r.bien ? 'bien' : 'mal'); $('camRes').innerHTML = (r && r.html) || ''; $('camSub').textContent = op.sub(); if (!op.seguido) msg('');
+      clearTimeout(tMira); tMira = setTimeout(() => { if (op) mira(leyendo ? 'lee' : ''); }, 700);
+    }
+    async function leerFoto(f) {
+      if (!f || !op) return; const de = op; msg('Leyendo la foto…');
+      try {
+        await prepararLector(); let l = [];
+        for (const o of [{}, { tryInvert: true, binarizer: 'GlobalHistogram' }]) { l = (await ZXingWASM.readBarcodes(f, Object.assign(opciones(), o))).map(leible).filter(Boolean); if (l.length) break; }
+        if (op !== de) return;
+        const x = l.find(y => !op.sirve || op.sirve(y.t)) || l[0]; msg('');
+        if (!x) { mira('mal'); msg('No se encontró ningún código en la foto. Acercate más y que salga derecho.'); sonar(false); return; }
+        entregar(x.t);
+      } catch (e) { if (op === de) msg(e.message || 'No se pudo leer la foto.'); }
+    }
+    const despierta = async si => { try { if (si && navigator.wakeLock) traba = await navigator.wakeLock.request('screen'); else if (!si && traba) { traba.release(); traba = null; } } catch (e) {} };
+    $('camX').onclick = () => cerrar();
+    $('camBtn').onclick = () => { if (!op) return; if (op.seguido && leyendo) return cerrar(); if (!leyendo) disparar(); };
+    $('camFoto').onclick = () => $('foto').click();
+    $('foto').onchange = () => { const f = $('foto').files[0]; $('foto').value = ''; leerFoto(f); };
+    $('camZoom').onclick = async () => { await ponerZoom(zoom >= 2 ? 1 : 2); botones(); };
+    $('camLuz').onclick = async () => { try { await pista().applyConstraints({ advanced: [{ torch: !luz }] }); luz = !luz; } catch (e) {} botones(); };
+    $('camOtra').onclick = () => { if (abriendo || camaras.length < 2) return; let act = ''; try { act = pista().getSettings().deviceId; } catch (e) {} const i = camaras.findIndex(d => d.deviceId === act); cual = camaras[(i + 1) % camaras.length].deviceId; LS.set('camara', cual); vuelta++; leyendo = false; soltar(); disparar(); };
+    /** guarda la cámara lista un rato, para que el próximo escaneo abra al instante */
+    function cerrar(yaMismo) {
+      op = null; leyendo = false; vuelta++; $('cam').classList.remove('on'); despierta(false); clearTimeout(apagar);
+      if (yaMismo) soltar(); else if (st) apagar = setTimeout(soltar, 30000);
+    }
+    return {
+      /** o = { titulo, sub: () => texto, guia, formatos, qr, zoom, seguido, sirve: t => bool, alLeer: t => ({ bien, html }) } */
+      abrir(o) {
+        op = Object.assign({ sub: () => '', zoom: 1 }, o); ultimo = {}; visto = {};
+        $('camTit').textContent = o.titulo; $('camSub').textContent = op.sub(); $('camRes').innerHTML = ''; $('mira').classList.toggle('qr', !!o.qr); mira('');
+        $('cam').classList.add('on'); botones(); despierta(true); disparar();
+      },
+      cerrar, pintar(h) { if (op) $('camRes').innerHTML = h; }, sub() { if (op) $('camSub').textContent = op.sub(); },
+      pausar() { if (st) { leyendo = false; vuelta++; soltar(); } }, seguir() { if (op && abierta()) { if (op.seguido || !$('camRes').innerHTML) disparar(); else { mira(''); boton(); } } },
+      get abierta() { return abierta(); }
+    };
+  })();
+
+  /* ==================== PANTALLAS ==================== */
+  function poner(nombre, html) { pantalla = nombre; $('m').innerHTML = html; window.scrollTo(0, 0); }
+  const cabecera = (titulo, volver) => '<div class="fila cab">' + (volver ? '<button class="vol" id="volver" aria-label="Volver">‹</button>' : '<div class="logo">S</div>') +
+    '<div class="cr"><b>' + esc(titulo) + '</b>' + (volver ? '' : '<small>Handheld · Mayorista</small>') + '</div>' + (ses ? '<button class="quien" id="quien">' + esc(ses.nombre) + ' · Salir</button>' : '') + '</div>';
+  function enlazarCab() {
+    if ($('volver')) $('volver').onclick = pInicio;
+    if ($('quien')) $('quien').onclick = () => ventana({ titulo: '¿Salir de ' + ses.nombre + '?', texto: bor.lineas.length ? 'El bulto que estás armando no se pierde.' : '', si: 'Salir', alSi: () => { cerrarVentanas(); salir(); } });
+  }
+  const instalada = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+
+  // ---------- conectar (una sola vez por teléfono) ----------
+  function pConectar(aviso) {
+    poner('conectar', cabecera('Logística S') + '<h1>Conectar la app</h1><p class="mini" style="font-size:14.5px">Se hace una sola vez en este teléfono: escaneá el QR de conexión.</p>' +
+      (aviso ? '<div class="av e">' + esc(aviso) + '</div>' : '') + '<button class="btn g esc" id="cxQr">' + IC.cod + 'Escanear el QR</button>' +
+      '<div><label class="lab" for="cxT">O PEGÁ EL LINK DE LA WEB</label><input class="campo" id="cxT" style="font-size:16px;font-weight:500" placeholder="https://script.google.com/…/exec" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div><button class="btn sec" id="cxOk">Conectar</button>');
+    const conectar = t => { const id = idDe(t); if (!id) return false; conexion = id; LS.set('conexion', id); pIngreso(); return true; };
+    $('cxQr').onclick = () => Cam.abrir({ titulo: 'QR de conexión', guia: 'Apuntá al QR de conexión', formatos: ['QRCode'], qr: true, zoom: 1, sirve: t => !!idDe(t),
+      alLeer: t => { if (idDe(t)) { sonar(true); Cam.cerrar(true); conectar(t); return { bien: true }; } sonar(false); return { bien: false, html: '<div class="av e">Ese QR no es el de conexión.</div>' }; } });
+    $('cxOk').onclick = () => { if (!conectar($('cxT').value)) pConectar('Ese no es el link de la web. Tiene que terminar en /exec.'); };
+  }
+
+  // ---------- ingresar ----------
+  function pIngreso(aviso) {
+    if (!conexion) return pConectar();
+    const u0 = LS.get('usuario', '');
+    poner('ingreso', cabecera('Logística S') + '<h1>Ingresar</h1><p class="mini" style="font-size:14.5px">Con tu usuario de la web. Cada bulto queda a nombre de quien lo armó.</p>' +
+      '<div class="av a' + (aviso ? '' : ' oc') + '" id="inMsg">' + esc(aviso) + '</div>' +
+      '<form id="inF" style="display:flex;flex-direction:column;gap:12px" action="#"><div><label class="lab" for="inU">USUARIO</label><input class="campo" id="inU" name="username" value="' + esc(u0) + '" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>' +
+      '<div><label class="lab" for="inC">CONTRASEÑA</label><input class="campo" id="inC" name="password" type="password" autocomplete="current-password" enterkeyhint="go"></div><button class="btn" id="inOk" type="submit">Ingresar</button></form><div class="hueco"></div>' +
+      (instalada() ? '' : '<div class="tar mini" style="color:var(--suave)">Para tenerla como app: tocá <b>Compartir</b> en Safari y elegí <b>Agregar a pantalla de inicio</b>.</div>') +
+      '<div class="fila"><span class="mini cr">v' + VERSION + '</span><button class="lnk" id="inCx">Cambiar conexión</button></div>');
+    const msg = (t, c) => { const e = $('inMsg'); e.textContent = t; e.className = 'av ' + (c || 'e') + (t ? '' : ' oc'); };
+    $('inCx').onclick = () => pConectar();
+    let entrando = false;
+    $('inF').onsubmit = async ev => {
+      ev.preventDefault(); if (entrando) return;
+      const u = $('inU').value.trim(), c = $('inC').value; if (!u || !c) { msg('Completá usuario y contraseña.'); $(u ? 'inC' : 'inU').focus(); return; }
+      entrando = true; $('inOk').disabled = true; $('inOk').textContent = 'Ingresando…'; msg(''); document.activeElement && document.activeElement.blur();
+      try {
+        const r = await llamar('iniciarSesion', [u, c], { token: '' }); if (pantalla !== 'ingreso') return;
+        if (!r || !r.token) throw new Falla('El servidor no respondió bien. Probá de nuevo.');
+        ses = { token: r.token, u: r.u || u, nombre: r.nombre || u, rol: r.rol || '' }; LS.set('usuario', u); ultimoUso = Date.now(); ocultoDesde = 0;
+        actualizarBase(false).catch(() => {}); prepararLector().catch(() => {}); pInicio();
+      } catch (e) { if (pantalla !== 'ingreso') return; entrando = false; $('inOk').disabled = false; $('inOk').textContent = 'Ingresar'; $('inC').value = ''; msg(e.message + (e.red ? ' Probá de nuevo.' : '')); }
+    };
+  }
+
+  // ---------- inicio ----------
+  function pInicio() {
+    if (!ses) return pIngreso(); Cam.cerrar(true);
+    const h = hoy(), on = navigator.onLine !== false;
+    poner('inicio', cabecera('Logística S') + '<div class="est' + (on ? '' : ' no') + '" id="red"><i></i><span>' + (on ? 'En línea' : 'Sin conexión · revisá el WiFi o los datos') + '</span></div><h1>¿Qué vas a hacer?</h1>' +
+      '<div class="menu"><button id="irB">' + IC.bul + '<b>Bultos parciales</b><small>Escanear y cerrar bultos</small></button><button id="irA">' + IC.aud + '<b>Auditoría</b><small>Una etiqueta de cada pedido</small></button></div>' +
+      '<div class="tar nums"><small><b style="display:inline;font-size:12.5px">Hoy en este teléfono</b></small><div class="fila" style="margin-top:8px"><div><b>' + h.b + '</b><small>' + (h.b === 1 ? 'bulto cerrado' : 'bultos cerrados') + '</small></div><div><b>' + h.p + '</b><small>' + (h.p === 1 ? 'pedido finalizado' : 'pedidos finalizados') + '</small></div></div></div>' +
+      '<div class="hueco"></div><div class="fila mini"><span class="cr" id="baseTxt">' + esc(bajandoBase && !base ? 'Base: cargando…' : textoBase()) + '</span><span>v' + VERSION + '</span></div>');
+    enlazarCab(); $('irB').onclick = pBultos; $('irA').onclick = pAuditoria;
+  }
+  const cambioRed = () => { if (pantalla === 'inicio' && !Cam.abierta && !document.querySelector('.velo')) pInicio(); };
+  window.addEventListener('online', cambioRed); window.addEventListener('offline', cambioRed);
+
+  /* ==================== BULTOS PARCIALES (misma lógica y mismas funciones del servidor que el handheld) ==================== */
+  // lo que se está armando (no se pierde si se cierra la app). envio = bulto mandado sin confirmar: se cortó la señal y no se sabe si entró
+  let bor = Object.assign({ pedido: '', n: '', lineas: [], clave: '', envio: null }, LS.get('borrador', {}));
+  if (!Array.isArray(bor.lineas)) bor.lineas = [];
+  const guardarBor = () => LS.set('borrador', bor);
+  const VACIA = () => ({ pedido: '', grupo: '', bultos: [], siguiente: 1 });
+  let lista = VACIA(), mios = [], guardando = false, finalizando = false, buscarT = 0;
+  const pedidoNorm = s => String(s || '').toUpperCase().replace(/\s+/g, ' ').trim();
+  const skuManual = t => { const s = String(t || '').toUpperCase().replace(/\s+/g, ''); return /^[A-Z0-9][A-Z0-9\-_.]{1,29}$/.test(s) ? s : ''; };
+  const activos = () => lista.bultos.filter(b => b.estado !== 'ANULADO');
+  const otros = () => { const yo = String(ses ? ses.u : '').toLowerCase(); return [...new Set(activos().filter(b => String(b.usuario || '').toLowerCase() !== yo).map(b => b.operario || b.usuario))]; };
+  const compartido = () => { const o = otros(); return o.length ? ' Compartido con: ' + o.join(', ') + '.' : ''; };
+  const ponerLista = r => { lista = { pedido: r.pedido || '', grupo: r.grupo || '', bultos: Array.isArray(r.bultos) ? r.bultos : [], siguiente: r.siguiente || 1 }; };
+  const sabeN = () => !!bor.n || lista.pedido === bor.pedido;                       // ¿ya se sabe qué número sigue en este pedido?
+  const nDe = () => entero(bor.n || (sabeN() ? lista.siguiente : 1), 1, 999);       // el que puso la persona o el que sigue
+
+  function pBultos() {
+    if (!ses) return pIngreso();
+    poner('bultos', cabecera('Bultos parciales', true) + '<div id="bMios"></div>' +
+      '<div class="fila" style="align-items:flex-end"><div class="cr"><label class="lab" for="bRef">NOTA DE PEDIDO (NTS) O REFERENCIA</label><input class="campo may" id="bRef" maxlength="40" placeholder="Ej: 3885" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>' +
+      '<div style="width:92px"><label class="lab" for="bN">BULTO N°</label><input class="campo cen" id="bN" inputmode="numeric" maxlength="3" placeholder="…" autocomplete="off" enterkeyhint="done"></div></div><p class="mini" id="bHint">Poné la nota de pedido y después escaneá los productos.</p>' +
+      '<div class="fila"><button class="btn esc cr" id="bEsc">' + IC.cod + 'Escanear</button><button class="chi" id="bSku" style="min-height:64px;border-radius:16px">SKU a mano</button></div>' +
+      '<div class="av oc" id="bAv"></div><div class="lista"><div class="tit"><span id="bCab"></span><span id="bUni"></span></div><div id="bLin"></div></div><button class="btn g" id="bCerrar"></button>' +
+      '<div class="tar"><b style="font-size:14px" id="bHT"></b><div id="bHec"></div></div><div class="hueco"></div><button class="btn sec" id="bFin"></button>' +
+      '<div class="fila"><span class="mini cr" id="baseTxt">' + esc(textoBase()) + '</span><button class="lnk" id="bBase">Recargar base</button></div>');
+    enlazarCab();
+    const ref = $('bRef'), nb = $('bN'); ref.value = bor.pedido;
+    ref.oninput = () => { const p = pedidoNorm(ref.value); if (p === bor.pedido) return; bor.pedido = p; bor.n = ''; guardarBor(); pintarB(); clearTimeout(buscarT); buscarT = setTimeout(buscarPedido, 700); };
+    ref.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ref.blur(); clearTimeout(buscarT); buscarPedido(); } };
+    nb.oninput = () => { nb.value = nb.value.replace(/\D/g, ''); bor.n = nb.value; guardarBor(); pintarB(); };
+    nb.onfocus = () => setTimeout(() => { try { nb.select(); } catch (e) {} }, 0); nb.onblur = () => pintarB(); nb.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); nb.blur(); } };
+    $('bEsc').onclick = escanearProductos; $('bSku').onclick = skuAMano; $('bCerrar').onclick = cerrarBulto; $('bFin').onclick = finalizarBoton;
+    $('bBase').onclick = () => { $('baseTxt').textContent = 'Base: actualizando…'; actualizarBase(true).then(() => { if (base) okB('Base actualizada: ' + base.n + ' artículos.'); }).catch(e => { if (pantalla === 'bultos') { $('baseTxt').textContent = textoBase() + ' (sin actualizar)'; errorB('No pude leer BASE SKU.: ' + e.message); } }); };
+    $('bLin').onclick = e => { const b = e.target.closest('[data-a]'); if (b) tocarLinea(b.dataset.a, Number(b.closest('[data-i]').dataset.i)); };
+    $('bHec').onclick = e => { const b = e.target.closest('[data-anular]'); if (b) anular(b); };
+    $('bMios').onclick = e => { const b = e.target.closest('[data-ped]'); if (b) elegirPedido(b.dataset.ped); };
+    pintarB(); cargarMios(); if (bor.pedido) buscarPedido();
+    if (!base) { $('baseTxt').textContent = 'Base: cargando…'; actualizarBase(false).catch(e => { if (pantalla === 'bultos') errorB('No pude leer BASE SKU.: ' + e.message + ' Tocá «Recargar base».'); }); }
+  }
+  // embalaje compartido: si un compañero cierra un bulto del mismo pedido, acá se ve y el N° sigue la escalera
+  setInterval(() => { if (ses && pantalla === 'bultos' && !document.hidden && bor.pedido && lista.pedido === bor.pedido && !guardando && !finalizando && !bor.envio) buscarPedido(true); }, 15000);
+
+  const avisoB = (t, c) => { if (pantalla !== 'bultos') return; const a = $('bAv'); a.textContent = t; a.className = 'av ' + c + (t ? '' : ' oc'); };
+  const errorB = t => { avisoB('✕ ' + t, 'e'); sonar(false); }, okB = t => avisoB('✓ ' + t, 'o'), limpiarB = () => avisoB('', '');
+
+  function pintarB() {
+    if (pantalla !== 'bultos') return;
+    const n = nDe(), uni = bor.lineas.reduce((t, l) => t + l.q, 0), trab = !!bor.envio, nb = $('bN');
+    if (document.activeElement !== nb) nb.value = sabeN() ? bor.n || lista.siguiente : '';
+    $('bRef').disabled = nb.disabled = trab || guardando; $('bEsc').disabled = $('bSku').disabled = trab || guardando;
+    $('bCab').textContent = (sabeN() ? 'Bulto ' + (n || '?') : 'Bulto') + ' · ' + plural(bor.lineas.length, 'artículo', 'artículos'); $('bUni').textContent = uni ? uni + ' u.' : '';
+    $('bLin').innerHTML = bor.lineas.length ? bor.lineas.map((l, i) => '<div class="lin" data-i="' + i + '"><b>' + esc(l.sku) + '</b><small' + (l.manual ? ' class="a">✎ a mano · no figura en la base' : '>' + esc(l.desc)) + '</small>' +
+      (trab || guardando ? '<div class="can"><b>' + l.q + ' u.</b></div>' : '<div class="can"><button data-a="menos" aria-label="Uno menos">−</button><button class="n" data-a="cant" aria-label="Cantidad">' + l.q + '</button><button data-a="mas" aria-label="Uno más">+</button><button class="x" data-a="quitar" aria-label="Quitar">✕</button></div>') + '</div>').join('')
+      : '<div class="vac">Escaneá el primer producto del bulto.</div>';
+    const c = $('bCerrar'); c.disabled = guardando || (!trab && (!bor.lineas.length || !bor.pedido || !n));
+    c.textContent = guardando ? 'Guardando…' : trab ? 'Reintentar el envío' : !bor.pedido ? 'Falta la nota de pedido' : !bor.lineas.length ? 'Escaneá un producto' : !n ? 'Revisá el N° de bulto' : sabeN() ? 'Cerrar bulto ' + n : 'Cerrar bulto';
+    $('bFin').classList.toggle('oc', !bor.pedido || trab); $('bFin').disabled = finalizando || guardando; $('bFin').textContent = finalizando ? 'Finalizando…' : 'Finalizar pedido ' + bor.pedido;
+    if (trab && !guardando && $('bAv').classList.contains('oc')) avisoB('El bulto se mandó pero no llegó la confirmación. Tocá «Reintentar el envío»: si ya había entrado, no se duplica.', 'a');
+    pintarHechos(); pintarMios();
+  }
+  function pintarHechos() {
+    const p = bor.pedido, h = $('bHec'), t = $('bHT');
+    if (!p) { t.textContent = 'Bultos de hoy'; h.innerHTML = '<p class="mini">Poné la nota de pedido para ver sus bultos.</p>'; return; }
+    if (lista.pedido !== p) { t.textContent = 'Bultos de hoy · ' + p; h.innerHTML = '<p class="mini">Buscando bultos de ' + esc(p) + '…</p>'; return; }
+    t.textContent = 'Bultos de hoy · ' + p + ' · ' + plural(activos().length, 'cerrado', 'cerrados');
+    h.innerHTML = lista.bultos.length ? lista.bultos.slice().reverse().map(b => { const an = b.estado === 'ANULADO';
+      return '<div class="hec' + (an ? ' an' : '') + '"><div class="cr"><b>' + (an ? '✕' : '✓') + ' Bulto ' + esc(b.n) + '</b><small>' + (b.lineas || []).map(l => esc(l.sku) + ' × ' + esc(l.q)).join(' · ') + '</small><small>' + esc(b.fecha) + ' · ' + esc(b.operario) + '</small></div>' +
+        (an ? '<em>Anulado</em>' : b.impresa ? '<em class="i">Impresa</em>' : '<button class="chi pel" data-anular="' + esc(b.id) + '" data-n="' + esc(b.n) + '">Anular</button>') + '</div>'; }).join('') : '<p class="mini">Todavía no hay bultos de ' + esc(p) + '.</p>';
+  }
+  function pintarMios() {
+    $('bMios').innerHTML = mios.length ? '<span class="lab" style="margin:0">MIS PEDIDOS · ' + mios.length + '</span>' + mios.map(o => { const on = pedidoNorm(o.pedido) === bor.pedido, nb = Number(o.bultos) || 0;
+      return '<button class="ped' + (on ? ' on' : '') + '" data-ped="' + esc(o.pedido) + '"><span class="cr"><b>' + esc(o.pedido) + '</b><small>' + [o.cliente, nb ? plural(nb, 'bulto cerrado', 'bultos cerrados') : 'sin bultos todavía', o.nota].filter(Boolean).map(esc).join(' · ') + '</small></span>' +
+        (on ? '<b style="font-size:12.5px;color:var(--viotxt)">En curso</b>' : '<span class="chi" style="display:grid;place-items:center">Armar</span>') + '</button>'; }).join('') : '';
+  }
+  function cargarMios() { pedir('misPedidos').then(r => { if (r === undefined) return; mios = (r && r.pedidos) || []; if (pantalla === 'bultos') pintarMios(); }).catch(() => {}); }
+  function elegirPedido(ped) {
+    ped = pedidoNorm(ped); if (ped === bor.pedido || guardando || finalizando) return;
+    if (bor.envio) return errorB('Hay un bulto sin confirmar. Tocá «Reintentar el envío» antes de pasar a otro pedido.');
+    if (bor.lineas.length) return errorB('El bulto ' + (nDe() || '') + ' de ' + (bor.pedido || 'la referencia') + ' tiene productos sin cerrar. Cerralo (o quitá los productos) antes de pasar a otro pedido.');
+    bor.pedido = ped; bor.n = ''; guardarBor(); $('bRef').value = ped; clearTimeout(buscarT); buscarPedido(); pintarB(); okB('Pedido ' + ped + ' cargado. Escaneá los productos del bulto.');
+  }
+  async function buscarPedido(silencioso) {
+    const p = bor.pedido, antes = JSON.stringify([lista.grupo, lista.siguiente, lista.bultos]), grupoAntes = lista.pedido === p ? lista.grupo : '';
+    if (!p) { lista = VACIA(); if (pantalla === 'bultos') { $('bHint').textContent = 'Poné la nota de pedido y después escaneá los productos.'; pintarB(); } return; }
+    try {
+      const r = await pedir('bultosDePedido', [p]);
+      if (!r || bor.pedido !== p || r.pedido !== p || guardando || finalizando) return;
+      if (silencioso && grupoAntes && !r.grupo && r.finalizadoAntes) { sonar(false); ventana({ titulo: 'Un compañero finalizó «' + p + '»', texto: 'Si todavía queda algo de este pedido, avisale antes de cerrar otro bulto: con el mismo nombre arrancaría un pedido nuevo, desde el bulto 1.', si: 'Entendido', no: null }); }
+      if (silencioso && JSON.stringify([r.grupo || '', r.siguiente || 1, r.bultos || []]) === antes) return;
+      ponerLista(r); if (pantalla !== 'bultos') return;
+      const a = activos().length;
+      $('bHint').textContent = a ? plural(a, 'bulto cerrado', 'bultos cerrados') + ' hoy con esta referencia. Sigue el ' + lista.siguiente + '.' + compartido() : r.finalizadoAntes ? 'Ya hubo un «' + p + '» hoy y se finalizó: este es un pedido nuevo, arranca en el bulto 1.' : 'Referencia nueva hoy: arranca en el bulto 1.';
+      pintarB();
+    } catch (e) { if (!silencioso && pantalla === 'bultos' && bor.pedido === p) $('bHint').textContent = 'No pude buscar los bultos: ' + e.message; }
+  }
+
+  // ---------- productos ----------
+  function tocarLinea(que, i) {
+    const l = bor.lineas[i]; if (!l || bor.envio || guardando) return;
+    if (que === 'menos') { if (l.q > 1) l.q--; } else if (que === 'mas') { if (l.q < 9999) l.q++; }
+    else if (que === 'quitar') return ventana({ titulo: 'Quitar producto', texto: '¿Quitar ' + l.sku + ' × ' + l.q + ' del bulto?', si: 'Quitar', alSi: () => { const j = bor.lineas.indexOf(l); if (j >= 0) bor.lineas.splice(j, 1); guardarBor(); pintarB(); } });
+    else return cambiarCantidad(l, pintarB);
+    guardarBor(); pintarB();
+  }
+  function cambiarCantidad(l, despues) {
+    const v = ventana({ arriba: true, titulo: 'Cantidad de ' + l.sku, cuerpo: '<input class="campo cen" inputmode="numeric" maxlength="4" value="' + l.q + '" enterkeyhint="done">', si: 'Guardar',
+      alSi: w => { const n = entero(w.querySelector('input').value, 1, 9999); if (!n) { w.querySelector('input').focus(); return false; } l.q = n; guardarBor(); despues(); } });
+    const f = v.querySelector('input'); f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); v.querySelector('[data-si]').click(); } }; f.focus(); try { f.select(); } catch (e) {}
+  }
+  function agregar(sku, q, manual) {
+    limpiarB(); let l = bor.lineas.find(x => x.sku === sku);
+    if (l) l.q = Math.min(9999, l.q + q); else { l = { sku: sku, desc: manual ? '' : base.s.get(sku) || '', q: Math.min(9999, q) }; if (manual) l.manual = true; bor.lineas.push(l); }
+    guardarBor(); pintarB(); sonar(true); return l;
+  }
+  /** código leído → { sku } o { error } */
+  function resolver(cod) {
+    const limpio = String(cod || '').replace(/\s/g, '');
+    if (!base) return { error: 'Todavía no cargó la base de artículos. Esperá o tocá «Recargar base».' };
+    if (/^\d+$/.test(limpio)) {
+      const l = buscarEan(eanClave(limpio));
+      if (!l) return { error: 'El código ' + limpio + ' no está en BASE SKU. No se agregó nada: revisá el producto (si corresponde, cargalo con «SKU a mano»).' };
+      return l.length > 1 ? { error: 'El código ' + limpio + ' figura en varios SKU (' + l.join(', ') + '). No se agregó: avisá para corregir BASE SKU.' } : { sku: l[0] };
+    }
+    const s = limpio.toUpperCase(); return base.s.has(s) ? { sku: s } : { error: '«' + limpio + '» no es un EAN ni un SKU de BASE SKU. No se agregó nada.' };
+  }
+  const listoParaCargar = () => { if (!bor.pedido) { errorB('Primero poné la nota de pedido.'); $('bRef').focus(); return false; } if (!base) { errorB('Todavía no cargó la base de artículos. Esperá o tocá «Recargar base».'); return false; } return true; };
+  function escanearProductos() {
+    if (!listoParaCargar()) return; limpiarB();
+    const total = () => (sabeN() ? 'Bulto ' + (nDe() || '?') + ' · ' : '') + plural(bor.lineas.reduce((t, l) => t + l.q, 0), 'unidad', 'unidades');
+    let act = null;
+    const ficha = () => act ? '<div class="res t1"><h4>✓ Agregado</h4><h3 class="mono" style="font-size:19px">' + esc(act.sku) + '</h3><p>' + esc(act.desc || 'Sin descripción') + '</p><div class="can" style="justify-content:space-between"><span class="mini" style="color:var(--suave)">En el bulto</span><span class="fila" style="gap:6px"><button data-c="-1" aria-label="Uno menos">−</button><button class="n" data-c="0" aria-label="Cantidad">' + act.q + '</button><button data-c="1" aria-label="Uno más">+</button></span></div></div>' : '';
+    $('camRes').onclick = e => { const b = e.target.closest('[data-c]'); if (!b || !act) return; const d = Number(b.dataset.c), re = () => { pintarB(); Cam.pintar(ficha()); Cam.sub(); }; if (!d) return cambiarCantidad(act, re); act.q = Math.max(1, Math.min(9999, act.q + d)); guardarBor(); re(); };
+    Cam.abrir({ titulo: bor.pedido, sub: total, guia: 'Poné el código de barras adentro del recuadro', formatos: LINEALES, zoom: 2, sirve: t => !!resolver(t).sku,
+      alLeer: t => { const r = resolver(t); if (r.sku) { act = agregar(r.sku, 1); return { bien: true, html: ficha() }; } act = null; sonar(false); return { bien: false, html: '<div class="av e">✕ ' + esc(r.error) + '</div>' }; } });
+  }
+
+  // ---------- SKU a mano ----------
+  function skuAMano() {
+    if (!listoParaCargar()) return; limpiarB(); let elegido = '', t = 0;
+    const v = ventana({ arriba: true, titulo: 'Cargar SKU a mano', texto: 'Escribí parte del SKU o de la descripción y tocá el producto.', si: 'Agregar',
+      cuerpo: '<input class="campo may" data-b style="font-size:17px" placeholder="Ej: HOG0425 o aspiradora" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="fila"><span class="lab cr" style="margin:0">CANTIDAD</span><input class="campo cen" data-q style="width:110px" inputmode="numeric" maxlength="4" value="1" enterkeyhint="done"></div><div class="sku" data-r></div>',
+      alSi: () => { const n = entero(q.value, 1, 9999); if (!elegido) { b.focus(); return false; } if (!n) { q.focus(); return false; } agregar(elegido, n); } });
+    const b = v.querySelector('[data-b]'), q = v.querySelector('[data-q]'), r = v.querySelector('[data-r]'), si = v.querySelector('[data-si]');
+    const pintar = () => {
+      si.disabled = !elegido; const txt = b.value.trim(), x = sinTildes(txt), pal = x.split(/\s+/).filter(Boolean);
+      if (x.length < 2) { r.innerHTML = '<p class="mini">Escribí al menos 2 letras o números.</p>'; return; }
+      const enc = []; for (const [sku, tx] of indice()) if (pal.every(p => tx.includes(p))) enc.push([sku.startsWith(x) ? 0 : sku.includes(x) ? 1 : 2, sku]);
+      enc.sort((a, c) => a[0] - c[0] || (a[1] < c[1] ? -1 : 1));
+      const cand = skuManual(txt), nuevo = cand && !base.s.has(cand);
+      r.innerHTML = (enc.length ? enc.slice(0, 30).map(([, s]) => '<button type="button" data-s="' + esc(s) + '"' + (s === elegido ? ' class="on"' : '') + '><span class="mono">' + esc(s) + '</span><small>' + esc(base.s.get(s)) + '</small></button>').join('') : '<p class="mini">No hay ningún SKU con «' + esc(txt) + '» en BASE SKU.</p>') +
+        (nuevo ? '<button type="button" class="man" data-m="' + esc(cand) + '">＋ Registrar «' + esc(cand) + '» a mano<small>No figura en BASE SKU · pide doble confirmación</small></button>' : '');
+    };
+    b.oninput = () => { elegido = ''; si.disabled = true; clearTimeout(t); t = setTimeout(pintar, 220); };
+    b.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); clearTimeout(t); pintar(); const u = r.querySelectorAll('[data-s]'); if (u.length === 1) u[0].click(); b.blur(); };
+    q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (elegido) si.click(); else q.blur(); } };
+    r.onclick = e => { const s = e.target.closest('[data-s]'), m = e.target.closest('[data-m]');
+      if (s) { elegido = s.dataset.s; const y = r.scrollTop; pintar(); r.scrollTop = y; b.blur(); } else if (m) { const n = entero(q.value, 1, 9999); if (!n) return q.focus(); v.remove(); confirmarManual(m.dataset.m, n); } };
+    pintar(); b.focus();
+  }
+  /** SKU que no figura en BASE SKU: 1) volver a escribirlo igual · 2) confirmar SKU y cantidad */
+  function confirmarManual(sku, n) {
+    const v = ventana({ arriba: true, titulo: 'SKU fuera de base · confirmación 1 de 2', texto: '«' + sku + '» no figura en BASE SKU. Volvé a escribirlo exactamente igual para confirmar que está bien.', si: 'Siguiente',
+      cuerpo: '<input class="campo may" style="font-size:17px" placeholder="Volvé a escribir el SKU" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><small data-e></small>',
+      alSi: () => { if (skuManual(f.value) !== sku) { ver(); f.focus(); return false; }
+        ventana({ titulo: 'SKU fuera de base · confirmación 2 de 2', texto: '¿Registrar ' + sku + ' × ' + n + ' en este bulto? Revisá el producto: no se puede controlar contra la base.', si: 'Sí, registrar', alSi: () => { agregar(sku, n, true); } }); } });
+    const f = v.querySelector('input'), est = v.querySelector('[data-e]'), ver = () => { const ok = skuManual(f.value) === sku; est.textContent = !f.value ? '' : ok ? '✓ Coincide' : 'No coincide con «' + sku + '»'; est.style.color = ok ? 'var(--oktxt)' : 'var(--err)'; };
+    f.oninput = ver; f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); v.querySelector('[data-si]').click(); } }; f.focus();
+  }
+
+  // ---------- cerrar bulto ----------
+  async function cerrarBulto() {
+    if (guardando || finalizando) return;
+    if (!bor.envio) {
+      const n = nDe(); if (!n) return errorB('Revisá el N° de bulto.'); if (!bor.lineas.length || !bor.pedido) return;
+      const clave = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);   // si se corta y se reintenta, el servidor reconoce que es el mismo bulto
+      bor.envio = { pedido: bor.pedido, grupo: lista.pedido === bor.pedido ? lista.grupo : '', n: sabeN() ? n : '', auto: !bor.n || Number(bor.n) === lista.siguiente && lista.pedido === bor.pedido, lineas: bor.lineas.map(l => l.manual ? { sku: l.sku, q: l.q, manual: true } : { sku: l.sku, q: l.q }), clave: clave };
+      if (navigator.onLine === false) { bor.envio = null; return errorB('Sin conexión: revisá el WiFi o los datos. El bulto queda acá, no se perdió.'); }
+      guardarBor();
+    }
+    const env = bor.envio; guardando = true; limpiarB(); pintarB();
+    try {
+      const r = await pedir('cerrarBultoParcial', [env]); guardando = false;
+      if (r === undefined) return;                                                       // se cerró la sesión: el envío queda para reintentar
+      if (!r || !Array.isArray(r.bultos)) throw new Falla('El servidor no respondió bien.', true);
+      ponerLista(r); bor = { pedido: lista.pedido || env.pedido, n: '', lineas: [], clave: '', envio: null }; guardarBor(); sumarHoy('b'); cargarMios(); sonar(true);
+      if (pantalla !== 'bultos') return;
+      $('bRef').value = bor.pedido; $('bHint').textContent = 'Sigue el bulto ' + lista.siguiente + '.' + compartido(); pintarB();
+      ventana({ titulo: 'Bulto ' + r.n + ' de ' + bor.pedido + ' guardado', no: 'Finalizar pedido', si: 'Continuar · bulto ' + lista.siguiente,
+        texto: (r.corrido ? 'Ojo: el ' + env.n + ' ya lo había cerrado un compañero, así que este quedó como bulto ' + r.n + '. ' : '') + 'Ya está en la computadora para imprimir la etiqueta. «' + bor.pedido + '» lleva ' + plural(activos().length, 'bulto parcial.', 'bultos parciales.'),
+        alSi: () => okB('Bulto guardado. Seguí escaneando.'), alNo: () => { if (otros().length) finalizarBoton(); else finalizar(); } });
+    } catch (e) {
+      guardando = false;
+      if (e.red) { guardarBor(); limpiarB(); pintarB(); sonar(false); if (pantalla === 'bultos') avisoB(e.message + ' No se sabe si el bulto llegó a guardarse. Tocá «Reintentar el envío»: si ya había entrado, no se duplica.', 'a'); }
+      else { bor.envio = null; guardarBor(); pintarB(); errorB('No se guardó: ' + e.message); }
+    }
+  }
+  function anular(b) {
+    const id = b.dataset.anular, n = b.dataset.n; if (guardando || finalizando) return;
+    ventana({ titulo: 'Anular bulto', texto: '¿Anular el bulto ' + n + ' de ' + bor.pedido + '? No se borra: queda como anulado.', si: 'Anular', alSi: () => {
+      b.disabled = true; const p = bor.pedido;
+      pedir('anularBultoParcial', [id]).then(r => { if (!r || bor.pedido !== p) return; ponerLista(r); lista.pedido = p; if (pantalla === 'bultos') { $('bHint').textContent = 'Sigue el bulto ' + lista.siguiente + '.' + compartido(); pintarB(); okB('Bulto ' + n + ' anulado.'); } })
+        .catch(e => { b.disabled = false; errorB(e.message); if (e.red) buscarPedido(); });
+    } });
+  }
+
+  // ---------- finalizar pedido ----------
+  function finalizarBoton() {
+    if (!bor.pedido || guardando || finalizando || bor.envio) return;
+    if (bor.lineas.length) return errorB('El bulto ' + (nDe() || '') + ' tiene productos sin cerrar. Cerralo (o quitá los productos) antes de finalizar el pedido.');
+    const o = otros();
+    ventana({ titulo: 'Finalizar pedido', si: 'Finalizar', alSi: () => { finalizar(); }, texto: (o.length ? 'Este pedido también lo arma: ' + o.join(', ') + '. ¿Ya terminaron todos? Después de finalizar, nadie puede sumarle bultos. ' : '') +
+      '¿Finalizar «' + bor.pedido + '»? Se vacía la referencia y el N° de bulto vuelve a 1. Los bultos guardados no se tocan.' });
+  }
+  async function finalizar() {
+    if (finalizando || !bor.pedido) return; const ped = bor.pedido, grupo = lista.pedido === ped ? lista.grupo : '';
+    if (!grupo) return terminar(ped, 0);
+    const n = activos().length; finalizando = true; pintarB();
+    try { const r = await pedir('finalizarPedidoBultos', [grupo, ped]); finalizando = false; if (r === undefined) return; sumarHoy('p'); terminar(ped, n); }
+    catch (e) { finalizando = false; pintarB(); errorB('No se pudo finalizar «' + ped + '»: ' + e.message + ' Probá de nuevo.'); }
+  }
+  function terminar(ped, n) {
+    bor = { pedido: '', n: '', lineas: [], clave: '', envio: null }; guardarBor(); lista = VACIA(); cargarMios(); if (pantalla !== 'bultos') return;
+    $('bRef').value = ''; $('bHint').textContent = 'Poné la nota de pedido y después escaneá los productos.'; pintarB();
+    okB('«' + ped + '» finalizado: ' + plural(n, 'bulto parcial', 'bultos parciales') + '. Esa referencia ya se puede usar para otro pedido.');
+  }
+
+  /* ==================== AUDITORÍA DEL PLAYÓN (solo registra el conteo: no cambia nada del playón) ==================== */
+  const aud = { items: null, codigos: {}, senales: {}, hora: '', t0: 0, enc: new Map(), sob: [], cargando: false, guardando: false, res: '' };
+  (function () { const o = LS.get('conteo', null); if (!o || !o.t0 || Date.now() - o.t0 > 12 * 3600000) return; aud.t0 = o.t0; aud.enc = new Map(o.enc || []); aud.sob = o.sob || []; })();
+  const guardarConteo = () => { if (!aud.t0) LS.del('conteo'); else LS.set('conteo', { t0: aud.t0, enc: [...aud.enc], sob: aud.sob }); };
+  function pAuditoria() {
+    if (!ses) return pIngreso(); aud.res = '';
+    poner('auditoria', cabecera('Auditoría', true) + '<div><span class="mini" style="font-size:13.5px;color:var(--suave);font-weight:600" id="aProg">Cargando el playón…</span><div class="barra"><i id="aBar"></i></div></div>' +
+      '<button class="btn esc" id="aEsc">' + IC.cod + 'Escanear etiquetas</button><button class="btn tono" id="aMano" style="min-height:46px;font-size:14px">Escribir remito o pedido</button><div id="aRes"></div>' +
+      '<div class="tar"><b style="font-size:14px" id="aFT"></b><div id="aFal"></div></div><div class="hueco"></div><button class="btn g" id="aCerrar">Cerrar y guardar el conteo</button><button class="btn sec" id="aDesc" style="min-height:48px;font-size:14.5px">Descartar el conteo</button>' +
+      '<div class="fila"><span class="mini cr" id="aPie"></span><button class="lnk" id="aAct">Actualizar</button></div>');
+    enlazarCab(); $('aEsc').onclick = escanearEtiquetas; $('aMano').onclick = etiquetaAMano; $('aAct').onclick = cargarAud; $('aCerrar').onclick = pedirCierre;
+    $('aDesc').onclick = () => ventana({ titulo: 'Descartar el conteo', texto: 'Se borra lo escaneado en este conteo. No se guarda nada.', si: 'Descartar', alSi: () => { aud.t0 = 0; aud.enc.clear(); aud.sob = []; guardarConteo(); aud.res = tarjetaRes('Conteo descartado: no se guardó nada.', 2); pintarA(); } });
+    pintarA(); cargarAud();
+  }
+  async function cargarAud() {
+    if (aud.cargando || aud.guardando) return; aud.cargando = true; if (pantalla === 'auditoria') $('aPie').textContent = 'Actualizando el playón…';
+    try {
+      const r = await pedir('auditoriaApp'); aud.cargando = false; if (!r || aud.guardando) return;
+      aud.items = r.items || []; aud.codigos = r.codigos || {}; aud.senales = r.senales || {}; aud.hora = r.hora || '';
+      const vivas = new Set(aud.items.map(x => x.clave)); [...aud.enc.keys()].forEach(k => { if (!vivas.has(k)) aud.enc.delete(k); }); guardarConteo();   // lo contado de pedidos que ya salieron no cuenta
+      pintarA();
+    } catch (e) { aud.cargando = false; if (pantalla !== 'auditoria') return; pintarA(); $('aPie').textContent = 'No se pudo actualizar: ' + e.message; if (!aud.items) $('aProg').textContent = 'No se pudo cargar el playón. Tocá «Actualizar».'; }
+  }
+  const horas = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/); return m ? Math.max(0, (Date.now() - new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0))) / 3600000) : null; };
+  const tiempo = h => h == null ? '—' : h < 1 ? 'menos de 1 h' : h < 48 ? Math.round(h) + ' h' : Math.floor(h / 24) + ' días';
+  const contados = () => aud.items.filter(x => aud.enc.has(x.clave)).length;
+  /** tipo: 1 = está · 2 = repetido o aviso · 3 = no figura */
+  function tarjetaRes(titulo, tipo, x) {
+    let h = '<div class="res t' + tipo + '"><h4>' + (tipo === 1 ? '✓ ' : tipo === 3 ? '✕ ' : '• ') + esc(titulo) + '</h4>';
+    if (x) {
+      h += '<h3>' + esc(x.cliente) + '</h3><p>' + esc([x.pedido, x.remito ? 'Remito ' + x.remito : ''].filter(Boolean).join(' · ')) + '</p><p>En el playón hace ' + tiempo(horas(x.ingreso)) + ' · ' + esc(x.ubicacion) + (x.bultos > 0 ? ' · ' + plural(x.bultos, 'bulto', 'bultos') : '') + '</p>';
+      const s = aud.senales[x.etq]; if (s && (s.entrega || s.carga)) h += '<p class="ojo">Ojo: la app del chofer lo marca ' + (s.entrega ? 'ENTREGADO' : 'CARGADO') + ' (' + esc(String(s.entrega || s.carga).slice(0, 16)) + ')</p>';
+    } else if (tipo === 3) h += '<p>Si es de un pedido que ya salió, revisalo en Playón. Queda anotado como sobrante.</p>';
+    return h + '</div>';
+  }
+  /** misma búsqueda que la web y el handheld: código registrado → código base → remito o pedido completo → solo el número (si es uno solo) */
+  function buscarEtq(t) {
+    const l = aud.items, libre = c => c.find(x => !aud.enc.has(x.clave)) || c[0], alfa = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), dig = s => String(s || '').replace(/\D+/g, '').replace(/^0+/, '');
+    const ek = Object.prototype.hasOwnProperty.call(aud.codigos, t) ? aud.codigos[t] : ''; if (ek) { const c = l.filter(x => x.etq === ek); if (c.length) return libre(c); }
+    const m = t.match(/^(.+?)(-P)?-\d{3}(-[A-Z])?$/); if (m) { const c = l.filter(x => x.base === m[1]); if (c.length) return libre(c); }
+    const a = alfa(t); if (a) { const c = l.filter(x => (x.remito && alfa(x.remito) === a) || (x.pedido && alfa(x.pedido) === a)); if (c.length) return libre(c); }
+    const d = dig(t); if (d.length >= 3) { const c = l.filter(x => dig(x.remito) === d || dig(x.pedido) === d); if (c.length === 1) return c[0]; }
+    return null;
+  }
+  function leerEtq(txt, camara) {
+    let t = String(txt || '').trim(); const m = t.match(/[?&]b=([^&#\s]+)/i); if (m) { try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; } }   // el QR viejo podía traer un link
+    else if (camara && /^(https?:|www\.)/i.test(t)) { sonar(false); aud.res = tarjetaRes('Ese QR no es de una etiqueta', 2); return { bien: false }; }
+    t = t.toUpperCase().replace(/\s+/g, ''); if (!t) return null;
+    if (!aud.items) { sonar(false); aud.res = tarjetaRes('Esperá: todavía se está cargando el playón.', 2); return { bien: false }; }
+    if (!aud.t0) aud.t0 = Date.now();
+    let x = null, bien = true;
+    // con la cámara, la misma etiqueta puede pasar dos veces por el recuadro: no cuenta otro pedido del mismo remito
+    const ya = camara ? [...aud.enc].find(([, c]) => c === t) : null;
+    if (ya) x = aud.items.find(y => y.clave === ya[0]) || null; if (!x) x = buscarEtq(t);
+    if (x) { if (aud.enc.has(x.clave)) aud.res = tarjetaRes('Ya estaba contado', 2, x); else { aud.enc.set(x.clave, t); aud.res = tarjetaRes('Está en el playón', 1, x); } }
+    else { bien = false; if (!aud.sob.includes(t)) aud.sob.push(t); aud.res = tarjetaRes(t + ' · no figura en el playón', 3); }
+    sonar(bien); guardarConteo(); pintarA(); return { bien };
+  }
+  function escanearEtiquetas() {
+    Cam.abrir({ titulo: 'Auditoría', seguido: true, qr: true, zoom: 1, guia: 'Apuntá al QR de una etiqueta de cada pedido', formatos: ['QRCode'], sub: () => aud.items ? contados() + ' de ' + aud.items.length + ' pedidos' : 'Cargando el playón…',
+      alLeer: t => { const r = leerEtq(t, true) || {}; return { bien: r.bien, html: aud.res }; } });
+  }
+  function etiquetaAMano() {
+    const v = ventana({ arriba: true, titulo: 'Escribir remito o pedido', si: 'Buscar', cuerpo: '<input class="campo may" placeholder="Ej: 15648 o NTS 3885" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search">',
+      alSi: w => { const t = w.querySelector('input').value; if (!t.trim()) return false; leerEtq(t); pintarA(); window.scrollTo(0, 0); } });
+    const f = v.querySelector('input'); f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); v.querySelector('[data-si]').click(); } }; f.focus();
+  }
+  function pintarA() {
+    if (pantalla !== 'auditoria') return; const l = aud.items; $('aRes').innerHTML = aud.res; $('aDesc').classList.toggle('oc', !aud.t0 || aud.guardando || !l); $('aEsc').disabled = $('aMano').disabled = !l || aud.guardando;
+    $('aCerrar').disabled = !l || !l.length || !aud.t0 || aud.guardando; $('aCerrar').textContent = aud.guardando ? 'Guardando…' : 'Cerrar y guardar el conteo'; $('aPie').textContent = aud.cargando ? 'Actualizando el playón…' : aud.hora ? 'Playón actualizado ' + aud.hora : '';
+    if (!l) { $('aFT').textContent = 'Pedidos por contar'; $('aFal').innerHTML = ''; return; }
+    const n = contados(), fal = l.filter(x => !aud.enc.has(x.clave)).map(x => [horas(x.ingreso), x]).sort((a, b) => (b[0] || 0) - (a[0] || 0));
+    $('aProg').textContent = !aud.t0 ? plural(l.length, 'pedido', 'pedidos') + ' en el playón · escaneá para empezar' : 'Contados ' + n + ' de ' + l.length + ' pedidos' + (aud.sob.length ? ' · ' + plural(aud.sob.length, 'etiqueta que no figura', 'etiquetas que no figuran') : '');
+    $('aBar').style.width = (l.length ? n / l.length * 100 : 0) + '%'; $('aFT').textContent = !l.length ? 'No hay pedidos en el playón' : fal.length ? 'Faltan contar · ' + fal.length : 'Están todos contados ✓';
+    $('aFal').innerHTML = fal.slice(0, 60).map(([h, x]) => '<div class="fal"><div class="cr"><b>' + esc(x.cliente) + '</b><small>' + esc([x.pedido, x.remito ? 'Rem. ' + x.remito : '', x.ubicacion].filter(Boolean).join(' · ')) + '</small></div><span>' + tiempo(h) + '</span></div>').join('') + (fal.length > 60 ? '<p class="mini">… y ' + (fal.length - 60) + ' más</p>' : '');
+  }
+  function pedirCierre() {
+    if (!aud.items || aud.guardando || !aud.t0) return; const n = contados(), f = aud.items.length - n;
+    ventana({ titulo: 'Cerrar el conteo', si: 'Guardar', alSi: () => { guardarAud(); }, texto: 'Contados ' + n + ' de ' + aud.items.length + '. ' + (f ? (f === 1 ? 'El que no se escaneó queda' : 'Los ' + f + ' que no se escanearon quedan') + ' «No encontrado». ' : 'Están todos. ') + 'Solo se registra: no se cambia nada del playón.' });
+  }
+  async function guardarAud() {
+    const l = aud.items; if (!l || aud.guardando) return;
+    if (navigator.onLine === false) { aud.res = tarjetaRes('Sin conexión. El conteo sigue abierto: guardalo cuando vuelva la señal.', 2); pintarA(); sonar(false); return; }
+    const envio = { pedidos: l.map(x => ({ k: x.clave, cli: x.cliente, ped: x.pedido, rem: x.remito, e: aud.enc.has(x.clave) ? 'P' : 'N', cod: aud.enc.get(x.clave) || '' })), sobrantes: aud.sob.slice(0, 200), claves: [...new Set(l.map(x => x.etq).filter(Boolean))] };
+    aud.guardando = true; aud.res = ''; pintarA();
+    try {
+      const r = await pedir('guardarAuditoria', [envio], { ms: 120000 }); aud.guardando = false; if (r === undefined) return;
+      const no = l.filter(x => !aud.enc.has(x.clave)), nS = aud.sob.length; aud.t0 = 0; aud.enc.clear(); aud.sob = []; guardarConteo(); sonar(true);
+      aud.res = '<div class="res t1"><h4>✓ Conteo guardado ' + esc(r && r.registrado) + '</h4><p><b>Presentes ' + (l.length - no.length) + ' · No encontrados ' + no.length + (nS ? ' · Sobrantes ' + nS : '') + '</b></p>' + no.slice(0, 30).map(x => '<p class="ojo">✕ ' + esc(x.cliente) + ' · ' + esc(x.pedido || x.remito) + '</p>').join('') + (no.length > 30 ? '<p>… y ' + (no.length - 30) + ' más (se ven en la web, pestaña Auditoría)</p>' : '') + '</div>';
+      pintarA(); window.scrollTo(0, 0); cargarAud();
+    } catch (e) {
+      aud.guardando = false; sonar(false);
+      aud.res = '<div class="res t3"><h4>✕ ' + esc(e.red ? e.message + ' No se sabe si se guardó.' : 'No se guardó: ' + e.message) + '</h4><p>El conteo sigue abierto. ' + (e.red ? 'Antes de repetirlo, fijate en la web (pestaña Auditoría) si ya figura.' : 'Probá de nuevo.') + '</p></div>'; pintarA(); window.scrollTo(0, 0);
+    }
+  }
+
+  /* ==================== ARRANQUE ==================== */
+  try { ponerBase(LS.get('base', null)); } catch (e) { base = null; }
+  window.addEventListener('hashchange', () => { const id = idDe(location.hash); if (id && id !== conexion) { conexion = id; LS.set('conexion', id); if (ses) salir('Se cambió la conexión. Volvé a ingresar.'); else pIngreso(); } });
+  pIngreso();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
