@@ -96,7 +96,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 <script>
 (function () {
   'use strict';
-  const VERSION = '1.0';
+  const VERSION = '1.1';
   const INACTIVO_MIN = 10, OCULTO_MIN = 3;   // igual que en el handheld
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -312,7 +312,11 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
         if (!leyendo || !op || mia !== vuelta) return;
         const ahora = Date.now();
         if (op.seguido) {
-          l.forEach(x => { const antes = ultimo[x.t] || 0; ultimo[x.t] = ahora; if (ahora - antes > 2500) entregar(x.t); });
+          l.forEach(x => {
+            if (op.vale && !op.vale(x.t, x.f)) return;
+            if (x.f !== 'QRCode') { const a = visto[x.t]; visto[x.t] = { n: a && ahora - a.h < 1000 ? a.n + 1 : 1, h: ahora }; if (visto[x.t].n < 2) return; }
+            const antes = ultimo[x.t] || 0; ultimo[x.t] = ahora; if (ahora - antes > 2500) entregar(x.t);
+          });
         } else if (l.length) {
           // el mismo código tiene que verse dos veces (en menos de 1 segundo); si hay varios en la imagen, gana el que está en la base
           l.forEach(x => { const a = visto[x.t]; visto[x.t] = { n: a && ahora - a.h < 1000 ? a.n + 1 : 1, h: ahora }; });
@@ -355,7 +359,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
       if (yaMismo) soltar(); else if (st) apagar = setTimeout(soltar, 30000);
     }
     return {
-      /** o = { titulo, sub: () => texto, guia, formatos, qr, zoom, seguido, sirve: t => bool, alLeer: t => ({ bien, html }) } */
+      /** o = { titulo, sub: () => texto, guia, formatos, qr, zoom, seguido, sirve: t => bool, vale: (t, formato) => bool, alLeer: t => ({ bien, html }) } */
       abrir(o) {
         op = Object.assign({ sub: () => '', zoom: 1 }, o); ultimo = {}; visto = {};
         $('camTit').textContent = o.titulo; $('camSub').textContent = op.sub(); $('camRes').innerHTML = ''; $('mira').classList.toggle('qr', !!o.qr); mira('');
@@ -688,11 +692,13 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     } else if (tipo === 3) h += '<p>Si es de un pedido que ya salió, revisalo en Playón. Queda anotado como sobrante.</p>';
     return h + '</div>';
   }
+  const ANTERIOR = /^\d+-\d+-[A-Z]+\d*-0*(\d+)$/;   // etiqueta anterior (la de la plataforma): 1-1-RT1-<remito>, en código de barras
   /** misma búsqueda que la web y el handheld: código registrado → código base → remito o pedido completo → solo el número (si es uno solo) */
   function buscarEtq(t) {
     const l = aud.items, libre = c => c.find(x => !aud.enc.has(x.clave)) || c[0], alfa = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), dig = s => String(s || '').replace(/\D+/g, '').replace(/^0+/, '');
     const ek = Object.prototype.hasOwnProperty.call(aud.codigos, t) ? aud.codigos[t] : ''; if (ek) { const c = l.filter(x => x.etq === ek); if (c.length) return libre(c); }
     const m = t.match(/^(.+?)(-P)?-\d{3}(-[A-Z])?$/); if (m) { const c = l.filter(x => x.base === m[1]); if (c.length) return libre(c); }
+    const v = t.match(ANTERIOR); if (v) { const c = l.filter(x => dig(String(x.remito || '').toUpperCase().replace(/^RT\d*-/, '')) === v[1]); if (c.length) return libre(c); }
     const a = alfa(t); if (a) { const c = l.filter(x => (x.remito && alfa(x.remito) === a) || (x.pedido && alfa(x.pedido) === a)); if (c.length) return libre(c); }
     const d = dig(t); if (d.length >= 3) { const c = l.filter(x => dig(x.remito) === d || dig(x.pedido) === d); if (c.length === 1) return c[0]; }
     return null;
@@ -712,7 +718,9 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     sonar(bien); guardarConteo(); pintarA(); return { bien };
   }
   function escanearEtiquetas() {
-    Cam.abrir({ titulo: 'Auditoría', seguido: true, qr: true, zoom: 1, guia: 'Apuntá al QR de una etiqueta de cada pedido', formatos: ['QRCode'], sub: () => aud.items ? contados() + ' de ' + aud.items.length + ' pedidos' : 'Cargando el playón…',
+    Cam.abrir({ titulo: 'Auditoría', seguido: true, qr: true, zoom: 1, guia: 'Apuntá al código de una etiqueta de cada pedido', formatos: ['QRCode', 'Code39', 'Code128'],
+      vale: (t, f) => f === 'QRCode' || ANTERIOR.test(t) || /^[RP][A-Z0-9-]*-\d{3}(-[A-Z])?$/.test(t),   // los códigos de barras de los productos no cuentan
+      sub: () => aud.items ? contados() + ' de ' + aud.items.length + ' pedidos' : 'Cargando el playón…',
       alLeer: t => { const r = leerEtq(t, true) || {}; return { bien: r.bien, html: aud.res }; } });
   }
   function etiquetaAMano() {
