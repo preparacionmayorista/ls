@@ -101,7 +101,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 <script>
 (function () {
   'use strict';
-  const VERSION = '1.4';
+  const VERSION = '1.5';
   const INACTIVO_MIN = 10, OCULTO_MIN = 3;   // igual que en el handheld
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -787,7 +787,8 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   const hechosDe = o => new Set(o.pedidos.filter(p => p.ok).map(p => p.k).concat(cola(o.id).filter(e => e.res === 'OK').map(e => e.k)));
   // carga parcial: clave → bultos y pallets que suben. Vale lo último que se anotó, también lo que todavía no salió del teléfono. El que va completo no está
   const parcDe = o => { const m = {}; if (o.tipo !== 'CARGA') return m; o.pedidos.forEach(p => { if (p.parc) m[p.k] = p.parc; }); cola(o.id).forEach(e => { if (e.res === 'PARCIAL') { const d = e.det.split('|'); m[e.k] = { b: Number(d[0]) || 0, p: Number(d[1]) || 0 }; } }); o.pedidos.forEach(p => { const q = m[p.k]; if (q && q.b >= (Number(p.bt) || 0) && q.p >= (Number(p.pal) || 0)) delete m[p.k]; }); return m; };
-  const bultosDe = (p, q) => (q ? q.b + ' de ' : '') + plural(Number(p.bt) || 0, 'bulto', 'bultos'), restoDe = (p, q) => [p.bt > q.b && plural(p.bt - q.b, 'bulto', 'bultos'), p.pal > q.p && plural(p.pal - q.p, 'pallet', 'pallets')].filter(Boolean).join(' y ');
+  const otraPos = p => p.ubi && p.ubi !== 'PLAYÓN' ? p.ubi : '';   // la posición, si no está en el playón (RACK 37, CROSSDOCKING…)
+  const bultosDe = (p, q) => !q && !Number(p.bt) && p.uni ? plural(p.uni, 'unidad', 'unidades') : (q ? q.b + ' de ' : '') + plural(Number(p.bt) || 0, 'bulto', 'bultos'), restoDe = (p, q) => [p.bt > q.b && plural(p.bt - q.b, 'bulto', 'bultos'), p.pal > q.p && plural(p.pal - q.p, 'pallet', 'pallets')].filter(Boolean).join(' y ');
   async function traerOlas() {
     const r = await pedir('misOlas'); if (!r) return false;
     olas.l = r.olas || []; olas.leidas = true; olas.hora = r.hora || ''; if (r.reloj) olas.desfase = r.reloj - Date.now(); return true;
@@ -825,14 +826,14 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   function traerAjenos(id) { pedir('olaAjenos', [id]).then(r => { if (r && oa && oa.id === id) ajenos = r.ajenos || []; }).catch(() => setTimeout(() => { if (oa && oa.id === id && !ajenos && pantalla === 'ola') traerAjenos(id); }, 15000)); }
   function pintarOla() {
     if (pantalla !== 'ola' || !oa) return; const c = esCarga(), P = oa.pedidos, h = hechosDe(oa), si = P.filter(p => h.has(p.k)), no = P.filter(p => !h.has(p.k)), n = si.length, nc = cola(oa.id).length, pa = parcDe(oa);
-    const fila = (p, d, toca) => '<div class="fal"' + (toca ? ' data-par="' + P.indexOf(p) + '"' : '') + '><b>' + esc(p.cli) + '</b><small>' + esc([p.ped, p.rem && 'Rem. ' + p.rem, p.des].filter(Boolean).join(' · ')) + '</small><span>' + d + '</span></div>', mas = l => l.length > 60 ? '<p class="mini">… y ' + (l.length - 60) + ' más</p>' : '';
+    const fila = (p, d, toca) => '<div class="fal"' + (toca ? ' data-par="' + P.indexOf(p) + '"' : '') + '><b>' + esc(p.cli) + '</b><small>' + esc([otraPos(p), p.ped, p.rem && 'Rem. ' + p.rem, !otraPos(p) && p.des].filter(Boolean).join(' · ')) + '</small><span>' + d + '</span></div>', mas = l => l.length > 60 ? '<p class="mini">… y ' + (l.length - 60) + ' más</p>' : '';
     $('oProg').textContent = n === P.length ? (c ? 'Cargados los ' : 'Contados los ') + P.length + ' ✓' : n + ' de ' + P.length; $('oBar').style.width = (P.length ? n / P.length * 100 : 0) + '%'; $('oBarC').classList.toggle('ok', n === P.length);
-    $('oSub').textContent = c ? si.reduce((t, p) => t + (pa[p.k] ? pa[p.k].b : Number(p.bt) || 0), 0) + ' de ' + plural(sumaB(P), 'bulto', 'bultos') : 'pedidos contados'; $('oRes').innerHTML = oRes; const u = c && !oFin ? P.find(p => p.k === oUlt) : null; if (u) { const b = document.createElement('button'); b.className = 'btn sec'; b.style.cssText = 'min-height:46px;font-size:14px;margin-top:8px'; b.dataset.par = P.indexOf(u); b.textContent = pa[u.k] ? 'Cambiar lo que sube' : 'Carga parcial'; $('oRes').appendChild(b); } $('oFT').textContent = no.length ? 'Faltan · ' + no.length : 'No falta ninguno ✓';
+    $('oSub').textContent = c ? si.reduce((t, p) => t + (pa[p.k] ? pa[p.k].b : Number(p.bt) || 0), 0) + ' de ' + plural(sumaB(P), 'bulto', 'bultos') : 'pedidos contados'; $('oRes').innerHTML = oRes; const u = c && !oFin ? P.find(p => p.k === oUlt && (Number(p.bt) || Number(p.pal))) : null; if (u) { const b = document.createElement('button'); b.className = 'btn sec'; b.style.cssText = 'min-height:46px;font-size:14px;margin-top:8px'; b.dataset.par = P.indexOf(u); b.textContent = pa[u.k] ? 'Cambiar lo que sube' : 'Carga parcial'; $('oRes').appendChild(b); } $('oFT').textContent = no.length ? 'Faltan · ' + no.length : 'No falta ninguno ✓';
     $('oFal').innerHTML = no.slice(0, 60).map(p => fila(p, bultosDe(p, pa[p.k]))).join('') + mas(no); $('oHC').classList.toggle('oc', !n); $('oHT').textContent = (c ? 'Cargados · ' : 'Contados · ') + n; $('oHec').innerHTML = si.slice(0, 60).map(p => fila(p, pa[p.k] ? '<span style="color:var(--av)">' + pa[p.k].b + ' de ' + p.bt + '</span>' : '✓ ' + hhmm(p.hora), c)).join('') + mas(si); $('m').querySelectorAll('[data-par]').forEach(b => b.onclick = () => cargaParcial(P[+b.dataset.par].k));
     $('oTer').disabled = oFin || (c && !n); $('oTer').textContent = oFin ? 'Terminando…' : c ? 'Terminar carga' : 'Terminar auditoría'; $('oEsc').disabled = $('oMano').disabled = oFin;
     $('oPie').textContent = nc ? (oSinRed ? 'Sin señal: ' + plural(nc, 'escaneo guardado', 'escaneos guardados') + ' en el teléfono. Salen solos.' : 'Enviando…') : 'Todo enviado a la web ✓'; $('oPie').style.color = nc && oSinRed ? 'var(--av)' : ''; Cam.sub();
   }
-  const resOla = (tipo, titulo, p, det) => { const q = p && tipo !== 3 && oa ? parcDe(oa)[p.k] : null; oUlt = p && tipo !== 3 ? p.k : ''; return '<div class="res t' + tipo + '"><h4>' + (tipo === 1 ? '✓ ' : tipo === 3 ? '✕ ' : '• ') + esc(titulo) + '</h4>' + (p ? '<h3>' + esc(p.cli) + '</h3><p>' + esc(refDe(p)) + '</p>' + (tipo !== 3 && p.bt > 0 ? '<p class="bul">' + (esCarga() ? 'Subí ' : '') + bultosDe(p, q) + (p.des ? ' · ' + esc(p.des) : '') + '</p>' + (q ? '<p class="ojo">Queda en depósito: ' + esc(restoDe(p, q)) + '</p>' : '') : '') : '') + (det ? '<p class="ojo">' + esc(det) + '</p>' : '') + '</div>'; };
+  const resOla = (tipo, titulo, p, det) => { const q = p && tipo !== 3 && oa ? parcDe(oa)[p.k] : null; oUlt = p && tipo !== 3 ? p.k : ''; return '<div class="res t' + tipo + '"><h4>' + (tipo === 1 ? '✓ ' : tipo === 3 ? '✕ ' : '• ') + esc(titulo) + '</h4>' + (p ? '<h3>' + esc(p.cli) + '</h3><p>' + esc(refDe(p)) + '</p>' + (tipo !== 3 && (p.bt > 0 || p.uni > 0) ? '<p class="bul">' + (esCarga() ? 'Subí ' : '') + bultosDe(p, q) + (p.des ? ' · ' + esc(p.des) : '') + '</p>' + (q ? '<p class="ojo">Queda en depósito: ' + esc(restoDe(p, q)) + '</p>' : '') : '') : '') + (det ? '<p class="ojo">' + esc(det) + '</p>' : '') + '</div>'; };
   /** de qué pedido es el código: etiqueta de bulto nueva (base + N° de bulto) → remito o pedido completo → el remito con que termina el código, venga lo que venga antes → solo el número */
   function buscarOla(t, l, h) {
     const libre = c => c.find(x => !h.has(x.k)) || c[0], alfa = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), dig = s => String(s || '').toUpperCase().replace(/^RT\d*-/, '').replace(/\D+/g, '').replace(/^0+/, '');
@@ -866,7 +867,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   }
   /** el pedido no entra entero: cuántos bultos y pallets suben. Se puede cambiar hasta terminar la carga (tocando el pedido en «Cargados») */
   function cargaParcial(k) {
-    if (esperar()) return; const p = oa.pedidos.find(x => x.k === k); if (!p) return; const bt = Number(p.bt) || 0, pal = Number(p.pal) || 0, q = parcDe(oa)[k];
+    if (esperar()) return; const p = oa.pedidos.find(x => x.k === k); if (!p) return; const bt = Number(p.bt) || 0, pal = Number(p.pal) || 0, q = parcDe(oa)[k]; if (!bt && !pal) return;
     const caja = (t, d, v) => '<div class="cr"><label class="lab">' + t + '</label><input class="campo cen" data-' + d + ' inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="done" value="' + v + '"></div>';
     const guardar = (b, l) => { anotarOla('', 'PARCIAL', k, b + '|' + l); oRes = resOla(1, b >= bt && l >= pal ? 'Va completo' : 'Carga parcial anotada', p); pintarOla(); window.scrollTo(0, 0); enviarOla(); };
     const v = ventana({ arriba: true, titulo: '¿Cuánto sube?', si: 'Guardar', cuerpo: '<p><b>' + esc(p.cli) + '</b></p><div class="fila">' + caja('BULTOS (DE ' + bt + ')', 'b', q ? q.b : '') + (pal ? caja('PALLETS (DE ' + pal + ')', 'p', q ? q.p : '') : '') + '</div><small data-e></small>' + (q ? '<button type="button" class="btn tono" data-todo style="min-height:46px;font-size:14px">Va completo</button>' : ''),
