@@ -29,11 +29,11 @@ main{ max-width:520px; margin:0 auto; min-height:100vh; min-height:100dvh; displ
 .fila{ display:flex; align-items:center; gap:10px; } .cr{ flex:1; min-width:0; } .hueco{ flex:1; }
 .oc{ display:none !important; }
 h1{ font-size:28px; line-height:1.15; margin:6px 0 0; font-weight:700; }
-small,.mini{ font-size:12.5px; color:var(--muted); } p{ margin:0; }
-.cab{ min-height:48px; } .cab b{ display:block; font-size:19px; line-height:1.15; } .cab small{ display:block; }
+small,.mini{ font-size:12.5px; color:var(--muted); } p{ margin:0; text-wrap:balance; } h1,h2,h3,h4{ text-wrap:balance; }
+.cab{ min-height:48px; } .cab b{ display:block; font-size:19px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .cab b.lar{ font-size:16.5px; } .cab small{ display:block; }
 .logo{ width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:var(--viobg); color:var(--viotxt); font-weight:800; font-size:20px; flex:none; }
 .vol{ width:48px; height:48px; border-radius:14px; background:var(--card); font-size:30px; line-height:1; display:grid; place-items:center; padding:0 3px 4px 0; flex:none; }
-.quien{ background:var(--card); border-radius:12px; padding:9px 12px; font-size:13px; font-weight:600; max-width:46vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.quien{ background:var(--card); border-radius:12px; padding:9px 12px; font-size:13px; font-weight:600; max-width:46vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .quien.ini{ width:44px; height:44px; padding:0; border-radius:50%; font-size:16px; font-weight:700; flex:none; }
 .btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:54px; padding:0 16px; border-radius:16px; background:var(--vio); color:#fff; font-weight:700; font-size:16px; }
 .btn.sec{ background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--borde); } .btn.g{ min-height:58px; font-size:18px; }
 .btn.tono,.chi{ background:var(--tono); color:#E9D5FF; } .chi{ width:auto; min-height:44px; padding:0 14px; border-radius:12px; font-weight:700; font-size:14px; white-space:nowrap; flex:none; }
@@ -44,8 +44,8 @@ small,.mini{ font-size:12.5px; color:var(--muted); } p{ margin:0; }
 .campo::placeholder{ color:#6E6A7A; } .campo:focus{ border-color:var(--violin); } .campo:disabled{ opacity:.6; } .may{ text-transform:uppercase; } .may::placeholder{ text-transform:none; } .cen{ text-align:center; }
 .tar{ background:var(--card); border-radius:18px; padding:14px 16px; }
 .est{ border-radius:14px; padding:10px 14px; font-size:13px; font-weight:600; background:var(--okbg); color:var(--oktxt); display:flex; align-items:center; gap:8px; } .est i{ width:8px; height:8px; border-radius:50%; background:var(--ok); } .est.no{ background:var(--avbg); color:var(--av); } .est.no i{ background:var(--av); }
-.menu{ display:grid; grid-template-columns:1fr 1fr; gap:12px; } .menu button{ text-align:left; min-height:150px; padding:16px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--borde); display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
-.menu button:first-child{ background:var(--viobg); box-shadow:inset 0 0 0 1.5px #4A2C6B; } .menu svg{ width:30px; height:30px; color:var(--viotxt); } .menu b{ font-size:17px; line-height:1.2; } .menu small{ color:var(--suave); }
+.menu{ display:grid; gap:10px; } .menu button{ text-align:left; min-height:72px; padding:12px 16px; border-radius:20px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--borde); display:grid; grid-template-columns:30px 1fr; column-gap:16px; align-items:center; }
+.menu button:first-child{ background:var(--viobg); box-shadow:inset 0 0 0 1.5px #4A2C6B; } .menu svg{ width:28px; height:28px; color:var(--viotxt); grid-row:1 / 3; } .menu b{ font-size:18px; line-height:1.2; align-self:end; } .menu small{ color:var(--suave); font-size:13px; align-self:start; margin-top:2px; }
 svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 .nums b{ display:block; font-size:24px; line-height:1.2; } .nums .fila>div{ flex:1; }
 .esc{ min-height:64px; font-size:18px; } .esc svg{ width:26px; height:26px; }
@@ -57,7 +57,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 .ped{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 10px 10px 14px; border-radius:16px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--borde); margin-top:8px; } .ped.on{ background:var(--viobg); box-shadow:inset 0 0 0 1.5px var(--violin); } .ped b{ font-size:17px; display:block; } .ped small{ display:block; }
 .hec{ display:flex; align-items:center; gap:8px; padding:8px 0; } .hec + .hec{ border-top:1px solid var(--linea); } .hec b{ font-size:14px; display:block; } .hec small{ display:block; font-size:12px; } .hec.an{ opacity:.55; } .hec em{ font-style:normal; font-size:12px; font-weight:600; color:var(--muted); } .hec em.i{ color:var(--oktxt); }
 .barra{ height:8px; border-radius:4px; background:#1F1F26; overflow:hidden; margin-top:6px; } .barra i{ display:block; height:100%; width:0; background:var(--vio); border-radius:4px; transition:width .25s; }
-.fal{ display:flex; gap:8px; align-items:center; padding:6px 0; } .fal b{ font-size:14px; font-weight:600; } .fal b,.fal small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .fal>span{ font-size:12px; color:var(--muted); font-weight:600; white-space:nowrap; }
+.fal{ display:flex; flex-wrap:wrap; gap:0 8px; align-items:baseline; padding:6px 0; } .fal>b{ flex:1 0 100%; font-size:15px !important; } .fal>small{ flex:1; min-width:0; } .fal b{ font-size:14px; font-weight:600; } .fal b,.fal small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .fal>span{ font-size:12px; color:var(--muted); font-weight:600; white-space:nowrap; }
 .res{ border-radius:20px; padding:14px 16px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--borde); } .res h4{ margin:0; font-size:16px; color:var(--suave); } .res h3{ margin:2px 0; font-size:21px; line-height:1.2; } .res p{ font-size:13px; color:var(--suave); }
 .res.t1{ background:#10221A; box-shadow:inset 0 0 0 1.5px #2E7A52; } .res.t1 h4{ color:#9AF0BF; } .res.t3{ background:var(--avbg); box-shadow:inset 0 0 0 1.5px #7A5226; } .res.t3 h4{ color:#FFD9A8; } .res p.ojo{ color:var(--av); font-weight:600; }
 /* olas (lo que se envía desde la web) */
@@ -79,7 +79,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 #camMsg{ position:absolute; left:20px; right:20px; bottom:14px; text-align:center; font-weight:600; font-size:14px; text-shadow:0 1px 4px #000; }
 #cam .abj{ padding:14px 16px calc(14px + var(--aba)); background:var(--bg); display:flex; flex-direction:column; gap:10px; } #cam .abj .res h3{ font-size:19px; }
 @media (max-width:400px){ #camX span{ display:none; } #cam .bt{ min-width:42px; padding:0 10px; } }
-@media (max-height:600px){ .menu button{ min-height:120px; } #mira{ height:42%; } }
+@media (max-height:600px){ .menu button{ min-height:64px; } #mira{ height:42%; } }
 </style>
 </head>
 <body>
@@ -101,7 +101,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 <script>
 (function () {
   'use strict';
-  const VERSION = '1.2';
+  const VERSION = '1.3';
   const INACTIVO_MIN = 10, OCULTO_MIN = 3;   // igual que en el handheld
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -386,7 +386,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   /* ==================== PANTALLAS ==================== */
   function poner(nombre, html) { pantalla = nombre; $('m').innerHTML = html; window.scrollTo(0, 0); }
   const cabecera = (titulo, volver) => '<div class="fila cab">' + (volver ? '<button class="vol" id="volver" aria-label="Volver">‹</button>' : '<div class="logo">S</div>') +
-    '<div class="cr"><b>' + esc(titulo) + '</b>' + (volver ? '' : '<small>Handheld · Mayorista</small>') + '</div>' + (ses ? '<button class="quien" id="quien">' + esc(ses.nombre) + ' · Salir</button>' : '') + '</div>';
+    '<div class="cr"><b' + (titulo.length > 21 ? ' class="lar"' : '') + '>' + esc(titulo) + '</b>' + (volver ? '' : '<small>Handheld · Mayorista</small>') + '</div>' + (ses ? (volver ? '<button class="quien ini" id="quien" aria-label="' + esc(ses.nombre) + ' · Salir">' + esc(ses.nombre.trim().charAt(0).toUpperCase()) + '</button>' : '<button class="quien" id="quien">' + esc(ses.nombre) + ' · Salir</button>') : '') + '</div>';
   function enlazarCab(volver) {
     if ($('volver')) $('volver').onclick = volver || pInicio;
     if ($('quien')) $('quien').onclick = () => ventana({ titulo: '¿Salir de ' + ses.nombre + '?', texto: bor.lineas.length ? 'El bulto que estás armando no se pierde.' : '', si: 'Salir', alSi: () => { cerrarVentanas(); salir(); } });
@@ -748,7 +748,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     const n = contados(), fal = l.filter(x => !aud.enc.has(x.clave)).map(x => [horas(x.ingreso), x]).sort((a, b) => (b[0] || 0) - (a[0] || 0));
     $('aProg').textContent = !aud.t0 ? plural(l.length, 'pedido', 'pedidos') + ' en el playón · escaneá para empezar' : 'Contados ' + n + ' de ' + l.length + ' pedidos' + (aud.sob.length ? ' · ' + plural(aud.sob.length, 'etiqueta que no figura', 'etiquetas que no figuran') : '');
     $('aBar').style.width = (l.length ? n / l.length * 100 : 0) + '%'; $('aFT').textContent = !l.length ? 'No hay pedidos en el playón' : fal.length ? 'Faltan contar · ' + fal.length : 'Están todos contados ✓';
-    $('aFal').innerHTML = fal.slice(0, 60).map(([h, x]) => '<div class="fal"><div class="cr"><b>' + esc(x.cliente) + '</b><small>' + esc([x.pedido, x.remito ? 'Rem. ' + x.remito : '', x.ubicacion].filter(Boolean).join(' · ')) + '</small></div><span>' + tiempo(h) + '</span></div>').join('') + (fal.length > 60 ? '<p class="mini">… y ' + (fal.length - 60) + ' más</p>' : '');
+    $('aFal').innerHTML = fal.slice(0, 60).map(([h, x]) => '<div class="fal"><b>' + esc(x.cliente) + '</b><small>' + esc([x.pedido, x.remito ? 'Rem. ' + x.remito : '', x.ubicacion].filter(Boolean).join(' · ')) + '</small><span>' + tiempo(h) + '</span></div>').join('') + (fal.length > 60 ? '<p class="mini">… y ' + (fal.length - 60) + ' más</p>' : '');
   }
   function pedirCierre() {
     if (!aud.items || aud.guardando || !aud.t0) return; const n = contados(), f = aud.items.length - n;
@@ -776,6 +776,8 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   const olas = { l: [], leidas: false, hora: '', desfase: 0 };
   let oa = null, ajenos = null, oTipo = 'CARGA', oEnvia = false, oFin = false, oSinRed = false, oRes = '', oReint = 0;   // oa = la ola abierta
   const deTipo = t => olas.l.filter(o => o.tipo === t), esCarga = () => oTipo === 'CARGA', sinFecha = o => o.nombre.split(' · ').slice(1).join(' · ') || o.nombre, hhmm = t => (String(t || '').match(/ (\d{2}:\d{2})/) || [])[1] || '';
+  // quién la lleva (si no está ya en el nombre de la ola) y la patente
+  const viajeDe = o => [o.chofer && !o.nombre.toUpperCase().includes(o.chofer.toUpperCase()) && 'Chofer: ' + o.chofer, o.patente && 'Patente ' + o.patente].filter(Boolean).join(' · ');
   const refDe = p => [p.ped, p.rem ? 'Remito ' + p.rem : ''].filter(Boolean).join(' · '), sumaB = l => l.reduce((t, p) => t + (Number(p.bt) || 0), 0);
   const colas = () => { const c = LS.get('olas_cola', {}); return c && typeof c === 'object' ? c : {}; }, cola = id => colas()[id] || [], ponerCola = (id, l) => { const c = colas(); if (l.length) c[id] = l; else delete c[id]; LS.set('olas_cola', c); };
   const quitarEnviados = (id, lote) => { const s = new Set(lote.map(e => e.id)); ponerCola(id, cola(id).filter(e => !s.has(e.id))); };
@@ -786,7 +788,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   }
   function pintarOlasInicio() {
     if (pantalla !== 'inicio') return; const p = (id, t, a, b, nada) => { const n = deTipo(t).filter(o => o.estado === 'PENDIENTE').length; $(id).textContent = n ? '● ' + plural(n, a, b) : nada; $(id).classList.toggle('hay', !!n); };
-    p('hC', 'CARGA', 'ola para cargar', 'olas para cargar', 'Escaneá cada pedido antes de subirlo'); p('hA', 'AUDITORIA', 'auditoría para vos', 'auditorías para vos', 'Una etiqueta de cada pedido');
+    p('hC', 'CARGA', 'ola para cargar', 'olas para cargar', 'Escaneá antes de subir'); p('hA', 'AUDITORIA', 'auditoría para vos', 'auditorías para vos', 'Contá los pedidos del playón');
   }
   let tics = 0;
   setInterval(() => { if (!ses || document.hidden) return; tics++; if (pantalla === 'inicio' && tics % 2 === 0) traerOlas().then(pintarOlasInicio).catch(() => {}); else if (pantalla === 'olas') refrescarOlas(); else if (pantalla === 'ola' && oa) enviarOla(true); }, 20000);
@@ -799,16 +801,16 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   function pintarOlas(error) {
     const c = esCarga(), l = deTipo(oTipo), pen = l.filter(o => o.estado === 'PENDIENTE'), fin = l.filter(o => o.estado !== 'PENDIENTE'), y = window.scrollY;
     poner('olas', cabecera(c ? 'Carga de transporte' : 'Auditoría', true) + (error ? '<div class="av a">No se pudo actualizar: ' + esc(error) + '</div>' : '') +
-      (!olas.leidas ? (error ? '' : '<p style="color:var(--suave)">Buscando lo que te enviaron…</p>') : pen.length ? '' : '<div class="tar"><b style="font-size:18px">' + (c ? 'No tenés cargas pendientes' : 'No tenés auditorías pendientes') + '</b><p class="mini" style="margin-top:4px;font-size:13.5px">Cuando te envíen una desde la web, aparece acá sola.</p></div>') +
-      pen.map((o, i) => { const n = hechosDe(o).size, v = [o.chofer && 'Chofer: ' + o.chofer, o.patente].filter(Boolean).join(' · '); return '<div class="ola"><b>' + esc(sinFecha(o)) + '</b><p>' + plural(o.pedidos.length, 'pedido', 'pedidos') + ' · ' + plural(sumaB(o.pedidos), 'bulto', 'bultos') + (n ? ' · ' + n + (c ? ' cargados' : ' contados') : '') + '</p>' + (v ? '<p>' + esc(v) + '</p>' : '') + (o.nota ? '<p class="nota">' + esc(o.nota) + '</p>' : '') + '<button class="btn" data-o="' + i + '">' + (n ? 'Seguir' : c ? 'Empezar la carga' : 'Empezar a contar') + '</button></div>'; }).join('') +
+      (!olas.leidas ? (error ? '' : '<p style="color:var(--suave)">Buscando lo que te enviaron…</p>') : pen.length ? '' : '<div class="tar"><b style="font-size:18px">' + (c ? 'No tenés cargas pendientes' : 'No tenés auditorías pendientes') + '</b><p class="mini" style="margin-top:4px;font-size:13.5px">Cuando te envíen una, aparece acá sola.</p></div>') +
+      pen.map((o, i) => { const n = hechosDe(o).size, v = viajeDe(o); return '<div class="ola"><b>' + esc(sinFecha(o)) + '</b><p>' + plural(o.pedidos.length, 'pedido', 'pedidos') + ' · ' + plural(sumaB(o.pedidos), 'bulto', 'bultos') + (n ? ' · ' + n + (c ? ' cargados' : ' contados') : '') + '</p>' + (v ? '<p>' + esc(v) + '</p>' : '') + (o.nota ? '<p class="nota">' + esc(o.nota) + '</p>' : '') + '<button class="btn" data-o="' + i + '">' + (n ? 'Seguir' : c ? 'Empezar la carga' : 'Empezar a contar') + '</button></div>'; }).join('') +
       (c ? '' : '<button class="btn sec" id="oTodo">Contar todo el playón</button>') + (fin.length ? '<div class="tar"><small><b>Terminadas hoy</b></small>' + fin.map(o => '<p style="color:var(--suave);font-size:14px;margin-top:4px">✓ ' + esc(sinFecha(o)) + ' · ' + o.hechos + ' de ' + o.pedidos.length + ' · ' + esc(hhmm(o.fin)) + '</p>').join('') + '</div>' : '') +
       '<div class="hueco"></div><div class="fila"><span class="mini cr">' + (olas.hora ? 'Actualizado ' + esc(olas.hora) : '') + '</span><button class="lnk" id="oAct">Actualizar</button></div>');
     enlazarCab(); window.scrollTo(0, y); $('oAct').onclick = () => { $('oAct').textContent = 'Actualizando…'; refrescarOlas(); }; if ($('oTodo')) $('oTodo').onclick = pAuditoria; $('m').querySelectorAll('[data-o]').forEach(b => b.onclick = () => abrirOla(pen[+b.dataset.o]));
   }
 
   function abrirOla(o) {
-    oa = o; ajenos = null; oSinRed = false; oFin = false; const c = esCarga(), v = [o.chofer && 'Chofer: ' + o.chofer, o.patente].filter(Boolean).join(' · ');
-    oRes = '<div class="res"><h4>Una etiqueta de cada pedido</h4><p>' + (c ? 'Antes de subirlo. Una sola por pedido alcanza.' : 'Una sola por pedido alcanza.') + '</p></div>';
+    oa = o; ajenos = null; oSinRed = false; oFin = false; const c = esCarga(), v = viajeDe(o);
+    oRes = '<div class="res"><h4>' + (c ? 'Escaneá antes de subir' : 'Escaneá cada pedido') + '</h4><p>Una sola etiqueta por pedido alcanza.</p></div>';
     poner('ola', cabecera(sinFecha(o), true) + (v ? '<p style="color:var(--suave);font-weight:600">' + esc(v) + '</p>' : '') + (o.nota ? '<p class="nota">' + esc(o.nota) + '</p>' : '') +
       '<div><div class="gran" id="oProg"></div><div class="barra b2" id="oBarC"><i id="oBar"></i></div><p class="mini" id="oSub" style="margin-top:6px"></p></div><button class="btn esc" id="oEsc">' + IC.cod + (c ? 'Escanear pedido' : 'Escanear etiquetas') + '</button><button class="btn tono" id="oMano" style="min-height:46px;font-size:14px">Escribir remito o pedido</button><div id="oRes"></div>' +
       '<div class="tar"><b style="font-size:14px" id="oFT"></b><div id="oFal"></div></div><div class="tar" id="oHC"><b class="ok" style="font-size:14px" id="oHT"></b><div id="oHec"></div></div><div class="hueco"></div><button class="btn g" id="oTer"></button><p class="mini" id="oPie"></p>');
@@ -817,7 +819,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   function traerAjenos(id) { pedir('olaAjenos', [id]).then(r => { if (r && oa && oa.id === id) ajenos = r.ajenos || []; }).catch(() => setTimeout(() => { if (oa && oa.id === id && !ajenos && pantalla === 'ola') traerAjenos(id); }, 15000)); }
   function pintarOla() {
     if (pantalla !== 'ola' || !oa) return; const c = esCarga(), P = oa.pedidos, h = hechosDe(oa), si = P.filter(p => h.has(p.k)), no = P.filter(p => !h.has(p.k)), n = si.length, nc = cola(oa.id).length;
-    const fila = (p, d) => '<div class="fal"><div class="cr"><b>' + esc(p.cli) + '</b><small>' + esc([refDe(p), p.des].filter(Boolean).join(' · ')) + '</small></div><span>' + d + '</span></div>', mas = l => l.length > 60 ? '<p class="mini">… y ' + (l.length - 60) + ' más</p>' : '';
+    const fila = (p, d) => '<div class="fal"><b>' + esc(p.cli) + '</b><small>' + esc([p.ped, p.rem && 'Rem. ' + p.rem, p.des].filter(Boolean).join(' · ')) + '</small><span>' + d + '</span></div>', mas = l => l.length > 60 ? '<p class="mini">… y ' + (l.length - 60) + ' más</p>' : '';
     $('oProg').textContent = n === P.length ? (c ? 'Cargados los ' : 'Contados los ') + P.length + ' ✓' : n + ' de ' + P.length; $('oBar').style.width = (P.length ? n / P.length * 100 : 0) + '%'; $('oBarC').classList.toggle('ok', n === P.length);
     $('oSub').textContent = c ? sumaB(si) + ' de ' + plural(sumaB(P), 'bulto', 'bultos') : 'pedidos contados'; $('oRes').innerHTML = oRes; $('oFT').textContent = no.length ? 'Faltan · ' + no.length : 'No falta ninguno ✓';
     $('oFal').innerHTML = no.slice(0, 60).map(p => fila(p, plural(Number(p.bt) || 0, 'bulto', 'bultos'))).join('') + mas(no); $('oHC').classList.toggle('oc', !n); $('oHT').textContent = (c ? 'Cargados · ' : 'Contados · ') + n; $('oHec').innerHTML = si.slice(0, 60).map(p => fila(p, '✓ ' + hhmm(p.hora))).join('') + mas(si);
@@ -857,7 +859,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   /** etiqueta de otro pedido: pantalla roja; no se puede seguir hasta tocar «Entendido» */
   function trabar(cod, p) {
     destrabar(); alarma(); const d = document.createElement('div'); d.id = 'traba'; d.setAttribute('role', 'alertdialog');
-    d.innerHTML = '<i>✕</i><h2>NO va en esta carga</h2>' + (p ? '<b>' + esc(p.cli) + '</b><span>' + esc(refDe(p)) + '</span><span>' + esc(p.donde) + '</span>' : '<span>' + esc(cod) + ' no es de ningún pedido del playón.</span>') + '<b>No lo subas.</b><button class="btn" id="trabaOk">Entendido</button>';
+    d.innerHTML = '<i>✕</i><h2>NO va en esta carga</h2>' + (p ? '<b>' + esc(p.cli) + '</b><span>' + esc(refDe(p)) + '</span><span>' + esc(p.donde) + '</span>' : '<b>' + esc(cod) + '</b><span>No es de ningún pedido del playón.</span>') + '<b>No lo subas.</b><button class="btn" id="trabaOk">Entendido</button>';
     document.body.appendChild(d); $('trabaOk').onclick = destrabar;
   }
   function destrabar() { const d = $('traba'); if (d) d.remove(); }
@@ -899,7 +901,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   function finOla(o) {
     destrabar(); cerrarVentanas(); Cam.cerrar(true); oa = null; ponerCola(o.id, []); sonar(true); const c = esCarga(), no = o.pedidos.filter(p => !p.ok), n = o.pedidos.length;
     poner('olaFin', cabecera(sinFecha(o), true) + '<div class="res t' + (no.length ? 3 : 1) + '" style="padding:20px"><h3 style="font-size:24px">✓ ' + (c ? 'Carga terminada' : 'Auditoría terminada') + '</h3><p style="font-size:16px;font-weight:600">' + (n - no.length) + ' de ' + plural(n, 'pedido', 'pedidos') + ' · ' + esc(hhmm(o.inicio)) + ' a ' + esc(hhmm(o.fin)) + '</p>' + (o.motivo ? '<p class="ojo">' + esc(o.motivo) + '</p>' : '') + '</div>' +
-      (no.length ? '<div class="tar"><b style="font-size:14px;color:var(--av)">' + (c ? 'No se cargaron · ' : 'No encontrados · ') + no.length + '</b>' + no.slice(0, 60).map(p => '<div class="fal"><div class="cr"><b>' + esc(p.cli) + '</b><small>' + esc(refDe(p)) + '</small></div></div>').join('') + '</div>' : '') + '<div class="hueco"></div><button class="btn g" id="oListo">Listo</button>');
+      (no.length ? '<div class="tar"><b style="font-size:14px;color:var(--av)">' + (c ? 'No se cargaron · ' : 'No encontrados · ') + no.length + '</b>' + no.slice(0, 60).map(p => '<div class="fal"><b>' + esc(p.cli) + '</b><small>' + esc(refDe(p)) + '</small></div>').join('') + '</div>' : '') + '<div class="hueco"></div><button class="btn g" id="oListo">Listo</button>');
     enlazarCab(() => pOlas()); $('oListo').onclick = () => pOlas();
   }
 
