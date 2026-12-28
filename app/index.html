@@ -60,6 +60,11 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 .fal{ display:flex; gap:8px; align-items:center; padding:6px 0; } .fal b{ font-size:14px; font-weight:600; } .fal b,.fal small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .fal>span{ font-size:12px; color:var(--muted); font-weight:600; white-space:nowrap; }
 .res{ border-radius:20px; padding:14px 16px; background:var(--card); box-shadow:inset 0 0 0 1.5px var(--borde); } .res h4{ margin:0; font-size:16px; color:var(--suave); } .res h3{ margin:2px 0; font-size:21px; line-height:1.2; } .res p{ font-size:13px; color:var(--suave); }
 .res.t1{ background:#10221A; box-shadow:inset 0 0 0 1.5px #2E7A52; } .res.t1 h4{ color:#9AF0BF; } .res.t3{ background:var(--avbg); box-shadow:inset 0 0 0 1.5px #7A5226; } .res.t3 h4{ color:#FFD9A8; } .res p.ojo{ color:var(--av); font-weight:600; }
+/* olas (lo que se envía desde la web) */
+.menu small.hay{ color:var(--av); font-weight:700; }
+.ola{ background:var(--viobg); border-radius:20px; box-shadow:inset 0 0 0 1.5px var(--violin); padding:16px; display:flex; flex-direction:column; gap:8px; } .ola b{ font-size:20px; line-height:1.2; } .ola p{ color:var(--suave); font-weight:600; font-size:14.5px; } .ola p.nota,.nota{ color:var(--av); font-weight:600; }
+.gran{ font-size:26px; font-weight:700; line-height:1.2; } .barra.b2{ height:10px; border-radius:5px; } .barra.ok i{ background:var(--ok); } .res .bul{ font-size:18px; font-weight:700; color:var(--ink); margin-top:4px; } .tar .ok{ color:var(--oktxt); }
+#traba{ position:fixed; inset:0; z-index:60; background:#8E1220; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:calc(24px + var(--arr)) 24px calc(24px + var(--aba)); text-align:center; overflow:auto; } #traba i{ font-style:normal; font-size:64px; line-height:1; font-weight:800; } #traba h2{ margin:0; font-size:32px; line-height:1.15; } #traba b{ font-size:23px; line-height:1.2; } #traba .btn{ background:#fff; color:#8E1220; min-height:64px; font-size:20px; margin-top:8px; }
 /* ventanas */
 .velo{ position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.72); display:flex; align-items:flex-start; justify-content:center; padding:calc(12px + var(--arr)) 12px calc(12px + var(--aba)); overflow:auto; -webkit-overflow-scrolling:touch; }
 .vent{ width:100%; max-width:480px; background:var(--card); border-radius:22px; box-shadow:inset 0 0 0 1.5px var(--borde); padding:20px; display:flex; flex-direction:column; gap:12px; margin:auto 0; } .velo.arriba .vent{ margin:0; } .vent h2{ margin:0; font-size:19px; line-height:1.25; } .vent .fila>.btn{ padding:0 8px; font-size:15px; } .vent p{ color:var(--suave); font-size:14.5px; }
@@ -96,7 +101,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 <script>
 (function () {
   'use strict';
-  const VERSION = '1.1';
+  const VERSION = '1.2';
   const INACTIVO_MIN = 10, OCULTO_MIN = 3;   // igual que en el handheld
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -110,6 +115,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   const IC = {
     bul: '<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>',
     aud: '<svg viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8.5 14l2.5 2.5 4.5-5"/></svg>',
+    car: '<svg viewBox="0 0 24 24"><path d="M2 7h12v10H2zM14 10h4l4 4v3h-8zM6.5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17.5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" transform="translate(0 -2)"/></svg>',
     cod: '<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M11 9v6M13.5 9v6M16 9v6"/></svg>'
   };
 
@@ -162,6 +168,12 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     try { if (navigator.vibrate) navigator.vibrate(ok ? 30 : [120, 70, 120]); } catch (e) {}
   }
 
+  /** etiqueta que NO va: sonido largo */
+  function alarma() {
+    try { if (audio) { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime; o.connect(g); g.connect(audio.destination); o.type = 'square'; g.gain.value = 0.25; for (let i = 0; i < 6; i++) o.frequency.setValueAtTime(i % 2 ? 520 : 780, t + i * 0.22); o.start(); o.stop(t + 1.32); } } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([400, 120, 400, 120, 400]); } catch (e) {}
+  }
+
   let ses = null, pantalla = '', ultimoUso = Date.now(), ocultoDesde = 0;   // la sesión vive solo en memoria: al cerrar la app hay que volver a ingresar
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { ultimoUso = Date.now(); despertarAudio(); }, { capture: true, passive: true }));
   const SIN_USO = 'Se cerró la sesión porque la app quedó sin usar.';
@@ -173,7 +185,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     ocultoDesde = 0; ultimoUso = Date.now();
   });
   function salir(aviso) {
-    const t = ses && ses.token; ses = null; mios = []; aud.items = null;
+    const t = ses && ses.token; ses = null; mios = []; aud.items = null; olas.l = []; olas.leidas = false; olas.hora = ''; oa = null; destrabar();
     if (t) llamar('cerrarSesion', [], { token: t }).catch(() => {});
     Cam.cerrar(true); cerrarVentanas(); pIngreso(aviso);
   }
@@ -375,8 +387,8 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   function poner(nombre, html) { pantalla = nombre; $('m').innerHTML = html; window.scrollTo(0, 0); }
   const cabecera = (titulo, volver) => '<div class="fila cab">' + (volver ? '<button class="vol" id="volver" aria-label="Volver">‹</button>' : '<div class="logo">S</div>') +
     '<div class="cr"><b>' + esc(titulo) + '</b>' + (volver ? '' : '<small>Handheld · Mayorista</small>') + '</div>' + (ses ? '<button class="quien" id="quien">' + esc(ses.nombre) + ' · Salir</button>' : '') + '</div>';
-  function enlazarCab() {
-    if ($('volver')) $('volver').onclick = pInicio;
+  function enlazarCab(volver) {
+    if ($('volver')) $('volver').onclick = volver || pInicio;
     if ($('quien')) $('quien').onclick = () => ventana({ titulo: '¿Salir de ' + ses.nombre + '?', texto: bor.lineas.length ? 'El bulto que estás armando no se pierde.' : '', si: 'Salir', alSi: () => { cerrarVentanas(); salir(); } });
   }
   const instalada = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -423,10 +435,11 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     if (!ses) return pIngreso(); Cam.cerrar(true);
     const h = hoy(), on = navigator.onLine !== false;
     poner('inicio', cabecera('Logística S') + '<div class="est' + (on ? '' : ' no') + '" id="red"><i></i><span>' + (on ? 'En línea' : 'Sin conexión · revisá el WiFi o los datos') + '</span></div><h1>¿Qué vas a hacer?</h1>' +
-      '<div class="menu"><button id="irB">' + IC.bul + '<b>Bultos parciales</b><small>Escanear y cerrar bultos</small></button><button id="irA">' + IC.aud + '<b>Auditoría</b><small>Una etiqueta de cada pedido</small></button></div>' +
+      '<div class="menu"><button id="irB">' + IC.bul + '<b>Bultos parciales</b><small>Escanear y cerrar bultos</small></button><button id="irA">' + IC.aud + '<b>Auditoría</b><small id="hA"></small></button><button id="irC">' + IC.car + '<b>Carga de transporte</b><small id="hC"></small></button></div>' +
       '<div class="tar nums"><small><b style="display:inline;font-size:12.5px">Hoy en este teléfono</b></small><div class="fila" style="margin-top:8px"><div><b>' + h.b + '</b><small>' + (h.b === 1 ? 'bulto cerrado' : 'bultos cerrados') + '</small></div><div><b>' + h.p + '</b><small>' + (h.p === 1 ? 'pedido finalizado' : 'pedidos finalizados') + '</small></div></div></div>' +
       '<div class="hueco"></div><div class="fila mini"><span class="cr" id="baseTxt">' + esc(bajandoBase && !base ? 'Base: cargando…' : textoBase()) + '</span><span>v' + VERSION + '</span></div>');
-    enlazarCab(); $('irB').onclick = pBultos; $('irA').onclick = pAuditoria;
+    enlazarCab(); $('irB').onclick = pBultos; $('irA').onclick = () => deTipo('AUDITORIA').length ? pOlas('AUDITORIA') : pAuditoria(); $('irC').onclick = () => pOlas('CARGA');
+    pintarOlasInicio(); traerOlas().then(pintarOlasInicio).catch(() => {});
   }
   const cambioRed = () => { if (pantalla === 'inicio' && !Cam.abierta && !document.querySelector('.velo')) pInicio(); };
   window.addEventListener('online', cambioRed); window.addEventListener('offline', cambioRed);
@@ -755,6 +768,139 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
       aud.guardando = false; sonar(false);
       aud.res = '<div class="res t3"><h4>✕ ' + esc(e.red ? e.message + ' No se sabe si se guardó.' : 'No se guardó: ' + e.message) + '</h4><p>El conteo sigue abierto. ' + (e.red ? 'Antes de repetirlo, fijate en la web (pestaña Auditoría) si ya figura.' : 'Probá de nuevo.') + '</p></div>'; pintarA(); window.scrollTo(0, 0);
     }
+  }
+
+  /* ==================== OLAS: lo que se envía desde la web (Admin. Handheld) · mismas reglas que el handheld ====================
+   * CARGA: una etiqueta de cada pedido antes de subirlo; si no es de esta carga, la pantalla se traba en rojo. AUDITORIA: los pedidos a contar.
+   * Cada escaneo queda guardado en el teléfono y se manda en el momento; sin señal sale solo después. Lleva su ID: no se duplica. */
+  const olas = { l: [], leidas: false, hora: '', desfase: 0 };
+  let oa = null, ajenos = null, oTipo = 'CARGA', oEnvia = false, oFin = false, oSinRed = false, oRes = '', oReint = 0;   // oa = la ola abierta
+  const deTipo = t => olas.l.filter(o => o.tipo === t), esCarga = () => oTipo === 'CARGA', sinFecha = o => o.nombre.split(' · ').slice(1).join(' · ') || o.nombre, hhmm = t => (String(t || '').match(/ (\d{2}:\d{2})/) || [])[1] || '';
+  const refDe = p => [p.ped, p.rem ? 'Remito ' + p.rem : ''].filter(Boolean).join(' · '), sumaB = l => l.reduce((t, p) => t + (Number(p.bt) || 0), 0);
+  const colas = () => { const c = LS.get('olas_cola', {}); return c && typeof c === 'object' ? c : {}; }, cola = id => colas()[id] || [], ponerCola = (id, l) => { const c = colas(); if (l.length) c[id] = l; else delete c[id]; LS.set('olas_cola', c); };
+  const quitarEnviados = (id, lote) => { const s = new Set(lote.map(e => e.id)); ponerCola(id, cola(id).filter(e => !s.has(e.id))); };
+  const hechosDe = o => new Set(o.pedidos.filter(p => p.ok).map(p => p.k).concat(cola(o.id).filter(e => e.res === 'OK').map(e => e.k)));
+  async function traerOlas() {
+    const r = await pedir('misOlas'); if (!r) return false;
+    olas.l = r.olas || []; olas.leidas = true; olas.hora = r.hora || ''; if (r.reloj) olas.desfase = r.reloj - Date.now(); return true;
+  }
+  function pintarOlasInicio() {
+    if (pantalla !== 'inicio') return; const p = (id, t, a, b, nada) => { const n = deTipo(t).filter(o => o.estado === 'PENDIENTE').length; $(id).textContent = n ? '● ' + plural(n, a, b) : nada; $(id).classList.toggle('hay', !!n); };
+    p('hC', 'CARGA', 'ola para cargar', 'olas para cargar', 'Escaneá cada pedido antes de subirlo'); p('hA', 'AUDITORIA', 'auditoría para vos', 'auditorías para vos', 'Una etiqueta de cada pedido');
+  }
+  let tics = 0;
+  setInterval(() => { if (!ses || document.hidden) return; tics++; if (pantalla === 'inicio' && tics % 2 === 0) traerOlas().then(pintarOlasInicio).catch(() => {}); else if (pantalla === 'olas') refrescarOlas(); else if (pantalla === 'ola' && oa) enviarOla(true); }, 20000);
+
+  function pOlas(tipo) { if (!ses) return pIngreso(); if (tipo) oTipo = tipo; oa = null; Cam.cerrar(true); pintarOlas(); refrescarOlas(); }
+  async function refrescarOlas() {
+    try { if (!await traerOlas() || pantalla !== 'olas') return; pintarOlas(); deTipo(oTipo).filter(o => o.estado === 'PENDIENTE' && cola(o.id).length).forEach(o => { const lote = cola(o.id).slice(0, 200); pedir('olaAvance', [{ id: o.id, escaneos: lote }]).then(r => { if (r) quitarEnviados(o.id, lote); }).catch(() => {}); }); }
+    catch (e) { if (pantalla === 'olas') pintarOlas(e.message); }
+  }
+  function pintarOlas(error) {
+    const c = esCarga(), l = deTipo(oTipo), pen = l.filter(o => o.estado === 'PENDIENTE'), fin = l.filter(o => o.estado !== 'PENDIENTE'), y = window.scrollY;
+    poner('olas', cabecera(c ? 'Carga de transporte' : 'Auditoría', true) + (error ? '<div class="av a">No se pudo actualizar: ' + esc(error) + '</div>' : '') +
+      (!olas.leidas ? (error ? '' : '<p style="color:var(--suave)">Buscando lo que te enviaron…</p>') : pen.length ? '' : '<div class="tar"><b style="font-size:18px">' + (c ? 'No tenés cargas pendientes' : 'No tenés auditorías pendientes') + '</b><p class="mini" style="margin-top:4px;font-size:13.5px">Cuando te envíen una desde la web, aparece acá sola.</p></div>') +
+      pen.map((o, i) => { const n = hechosDe(o).size, v = [o.chofer && 'Chofer: ' + o.chofer, o.patente].filter(Boolean).join(' · '); return '<div class="ola"><b>' + esc(sinFecha(o)) + '</b><p>' + plural(o.pedidos.length, 'pedido', 'pedidos') + ' · ' + plural(sumaB(o.pedidos), 'bulto', 'bultos') + (n ? ' · ' + n + (c ? ' cargados' : ' contados') : '') + '</p>' + (v ? '<p>' + esc(v) + '</p>' : '') + (o.nota ? '<p class="nota">' + esc(o.nota) + '</p>' : '') + '<button class="btn" data-o="' + i + '">' + (n ? 'Seguir' : c ? 'Empezar la carga' : 'Empezar a contar') + '</button></div>'; }).join('') +
+      (c ? '' : '<button class="btn sec" id="oTodo">Contar todo el playón</button>') + (fin.length ? '<div class="tar"><small><b>Terminadas hoy</b></small>' + fin.map(o => '<p style="color:var(--suave);font-size:14px;margin-top:4px">✓ ' + esc(sinFecha(o)) + ' · ' + o.hechos + ' de ' + o.pedidos.length + ' · ' + esc(hhmm(o.fin)) + '</p>').join('') + '</div>' : '') +
+      '<div class="hueco"></div><div class="fila"><span class="mini cr">' + (olas.hora ? 'Actualizado ' + esc(olas.hora) : '') + '</span><button class="lnk" id="oAct">Actualizar</button></div>');
+    enlazarCab(); window.scrollTo(0, y); $('oAct').onclick = () => { $('oAct').textContent = 'Actualizando…'; refrescarOlas(); }; if ($('oTodo')) $('oTodo').onclick = pAuditoria; $('m').querySelectorAll('[data-o]').forEach(b => b.onclick = () => abrirOla(pen[+b.dataset.o]));
+  }
+
+  function abrirOla(o) {
+    oa = o; ajenos = null; oSinRed = false; oFin = false; const c = esCarga(), v = [o.chofer && 'Chofer: ' + o.chofer, o.patente].filter(Boolean).join(' · ');
+    oRes = '<div class="res"><h4>Una etiqueta de cada pedido</h4><p>' + (c ? 'Antes de subirlo. Una sola por pedido alcanza.' : 'Una sola por pedido alcanza.') + '</p></div>';
+    poner('ola', cabecera(sinFecha(o), true) + (v ? '<p style="color:var(--suave);font-weight:600">' + esc(v) + '</p>' : '') + (o.nota ? '<p class="nota">' + esc(o.nota) + '</p>' : '') +
+      '<div><div class="gran" id="oProg"></div><div class="barra b2" id="oBarC"><i id="oBar"></i></div><p class="mini" id="oSub" style="margin-top:6px"></p></div><button class="btn esc" id="oEsc">' + IC.cod + (c ? 'Escanear pedido' : 'Escanear etiquetas') + '</button><button class="btn tono" id="oMano" style="min-height:46px;font-size:14px">Escribir remito o pedido</button><div id="oRes"></div>' +
+      '<div class="tar"><b style="font-size:14px" id="oFT"></b><div id="oFal"></div></div><div class="tar" id="oHC"><b class="ok" style="font-size:14px" id="oHT"></b><div id="oHec"></div></div><div class="hueco"></div><button class="btn g" id="oTer"></button><p class="mini" id="oPie"></p>');
+    enlazarCab(() => { if (!oFin) pOlas(); }); $('oEsc').onclick = escanearOla; $('oMano').onclick = olaAMano; $('oTer').onclick = pedirFinOla; pintarOla(); enviarOla(true); traerAjenos(o.id);
+  }
+  function traerAjenos(id) { pedir('olaAjenos', [id]).then(r => { if (r && oa && oa.id === id) ajenos = r.ajenos || []; }).catch(() => setTimeout(() => { if (oa && oa.id === id && !ajenos && pantalla === 'ola') traerAjenos(id); }, 15000)); }
+  function pintarOla() {
+    if (pantalla !== 'ola' || !oa) return; const c = esCarga(), P = oa.pedidos, h = hechosDe(oa), si = P.filter(p => h.has(p.k)), no = P.filter(p => !h.has(p.k)), n = si.length, nc = cola(oa.id).length;
+    const fila = (p, d) => '<div class="fal"><div class="cr"><b>' + esc(p.cli) + '</b><small>' + esc([refDe(p), p.des].filter(Boolean).join(' · ')) + '</small></div><span>' + d + '</span></div>', mas = l => l.length > 60 ? '<p class="mini">… y ' + (l.length - 60) + ' más</p>' : '';
+    $('oProg').textContent = n === P.length ? (c ? 'Cargados los ' : 'Contados los ') + P.length + ' ✓' : n + ' de ' + P.length; $('oBar').style.width = (P.length ? n / P.length * 100 : 0) + '%'; $('oBarC').classList.toggle('ok', n === P.length);
+    $('oSub').textContent = c ? sumaB(si) + ' de ' + plural(sumaB(P), 'bulto', 'bultos') : 'pedidos contados'; $('oRes').innerHTML = oRes; $('oFT').textContent = no.length ? 'Faltan · ' + no.length : 'No falta ninguno ✓';
+    $('oFal').innerHTML = no.slice(0, 60).map(p => fila(p, plural(Number(p.bt) || 0, 'bulto', 'bultos'))).join('') + mas(no); $('oHC').classList.toggle('oc', !n); $('oHT').textContent = (c ? 'Cargados · ' : 'Contados · ') + n; $('oHec').innerHTML = si.slice(0, 60).map(p => fila(p, '✓ ' + hhmm(p.hora))).join('') + mas(si);
+    $('oTer').disabled = oFin || (c && !n); $('oTer').textContent = oFin ? 'Terminando…' : c ? 'Terminar carga' : 'Terminar auditoría'; $('oEsc').disabled = $('oMano').disabled = oFin;
+    $('oPie').textContent = nc ? (oSinRed ? 'Sin señal: ' + plural(nc, 'escaneo guardado', 'escaneos guardados') + ' en el teléfono. Salen solos.' : 'Enviando…') : 'Todo enviado a la web ✓'; $('oPie').style.color = nc && oSinRed ? 'var(--av)' : ''; Cam.sub();
+  }
+  const resOla = (tipo, titulo, p, det) => '<div class="res t' + tipo + '"><h4>' + (tipo === 1 ? '✓ ' : tipo === 3 ? '✕ ' : '• ') + esc(titulo) + '</h4>' + (p ? '<h3>' + esc(p.cli) + '</h3><p>' + esc(refDe(p)) + '</p>' + (tipo !== 3 && p.bt > 0 ? '<p class="bul">' + (esCarga() ? 'Subí ' : '') + plural(Number(p.bt), 'bulto', 'bultos') + (p.des ? ' · ' + esc(p.des) : '') + '</p>' : '') : '') + (det ? '<p class="ojo">' + esc(det) + '</p>' : '') + '</div>';
+  /** de qué pedido es el código: etiqueta de hoy (base + N° de bulto) → etiqueta vieja (prefijo + remito) → remito o pedido completo → solo el número */
+  function buscarOla(t, l, h) {
+    const libre = c => c.find(x => !h.has(x.k)) || c[0], alfa = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), dig = s => String(s || '').toUpperCase().replace(/^RT\d*-/, '').replace(/\D+/g, '').replace(/^0+/, '');
+    const m = t.match(/^(.+?)(-P)?-\d{3}(-[A-Z])?$/); if (m) { const c = l.filter(x => x.base === m[1]); if (c.length) return libre(c); }
+    const v = t.match(ANTERIOR); if (v) { const c = l.filter(x => dig(x.rem) === v[1]); if (c.length) return libre(c); }
+    const a = alfa(t); if (a) { const c = l.filter(x => (x.rem && alfa(x.rem) === a) || (x.ped && alfa(x.ped) === a)); if (c.length) return libre(c); }
+    if (/^\d{3,}$/.test(t)) { const d = dig(t), c = l.filter(x => dig(x.rem) === d || dig(x.ped) === d); if (c.length === 1) return c[0]; }
+    return null;
+  }
+  const esProducto = t => /^(\d{8}|\d{12,14})$/.test(t) || !!(base && (base.s.has(t) || base.e.has(t)));
+  const esperar = () => $('traba') || oFin || !oa || oa.estado !== 'PENDIENTE';
+  function leerOla(txt, mano, seguido) {
+    if (esperar()) return { bien: false }; const c = esCarga(); let t = String(txt || '').trim(); const m = t.match(/[?&]b=([^&#\s]+)/i);
+    if (m) { try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; } } else if (!mano && /^(https?:|www\.)/i.test(t)) { sonar(false); oRes = resOla(3, 'Ese QR no es de una etiqueta'); pintarOla(); return { bien: false }; }
+    t = t.toUpperCase().replace(/\s+/g, ''); if (!t) return { bien: false };
+    const h = hechosDe(oa), fin = (bien, res) => { oRes = res; sonar(bien); pintarOla(); return { bien: bien }; };
+    // leyendo de corrido, la misma etiqueta puede pasar dos veces por el recuadro: no cuenta otro pedido del mismo remito
+    const ya = seguido ? oa.pedidos.find(p => p.ok && p.cod === t) || oa.pedidos.find(p => cola(oa.id).some(e => e.res === 'OK' && e.cod === t && e.k === p.k)) : null, p = ya || buscarOla(t, oa.pedidos, h);
+    if (p) { if (h.has(p.k)) return fin(true, resOla(2, c ? 'Ya estaba cargado' : 'Ya estaba contado', p)); anotarOla(t, 'OK', p.k, mano ? 'A MANO' : ''); const r = fin(true, resOla(1, c ? 'Va en esta carga' : 'Contado', p)); enviarOla(); return r; }
+    const aj = ajenos ? buscarOla(t, ajenos, new Set()) : null;
+    if (!aj && (mano || esProducto(t))) return fin(false, resOla(3, mano ? 'No encontré «' + t + '»' : 'Ese es el código de un producto', null, mano ? 'Revisá el número de la etiqueta.' : 'Escaneá la etiqueta del pedido.'));
+    anotarOla(t, aj ? 'AJENO' : 'NO_FIGURA', '', aj ? [aj.cli, aj.ped, aj.donde].filter(Boolean).join(' · ') : '');
+    if (c) { oRes = resOla(3, 'No iba en esta carga', aj, aj ? aj.donde : t); trabar(t, aj); pintarOla(); } else fin(false, resOla(3, aj ? 'No es de esta auditoría' : 'No figura en el playón', aj, aj ? aj.donde : t + ' · queda anotado.'));
+    enviarOla(); return { bien: false };
+  }
+  function anotarOla(cod, res, k, det) {
+    const f = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(Date.now() + olas.desfase)), g = x => f.find(y => y.type === x).value;   // la hora del servidor, no la del teléfono
+    ponerCola(oa.id, cola(oa.id).concat({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 9) + 'x', h: g('day') + '/' + g('month') + '/' + g('year') + ' ' + g('hour') + ':' + g('minute') + ':' + g('second'), cod: cod, k: k, res: res, det: det }));
+  }
+  /** etiqueta de otro pedido: pantalla roja; no se puede seguir hasta tocar «Entendido» */
+  function trabar(cod, p) {
+    destrabar(); alarma(); const d = document.createElement('div'); d.id = 'traba'; d.setAttribute('role', 'alertdialog');
+    d.innerHTML = '<i>✕</i><h2>NO va en esta carga</h2>' + (p ? '<b>' + esc(p.cli) + '</b><span>' + esc(refDe(p)) + '</span><span>' + esc(p.donde) + '</span>' : '<span>' + esc(cod) + ' no es de ningún pedido del playón.</span>') + '<b>No lo subas.</b><button class="btn" id="trabaOk">Entendido</button>';
+    document.body.appendChild(d); $('trabaOk').onclick = destrabar;
+  }
+  function destrabar() { const d = $('traba'); if (d) d.remove(); }
+  function escanearOla() {
+    const c = esCarga(), etiqueta = t => ANTERIOR.test(t) || /^[RP][A-Z0-9-]*-\d{3}(-[A-Z])?$/.test(t);
+    // la carga lee de a una (cada toque, un pedido): que un bulto de al lado no dispare la alarma. La auditoría lee de corrido
+    Cam.abrir({ titulo: c ? 'Carga de transporte' : 'Auditoría', seguido: !c, qr: true, zoom: 1, guia: c ? 'Apuntá a la etiqueta del pedido' : 'Apuntá al código de una etiqueta de cada pedido', formatos: ['QRCode', 'Code39', 'Code128'], sirve: etiqueta, vale: (t, f) => f === 'QRCode' || etiqueta(t),
+      sub: () => oa ? hechosDe(oa).size + ' de ' + oa.pedidos.length + ' pedidos' : '', alLeer: t => { const r = leerOla(t, false, !c); return { bien: r.bien, html: oRes }; } });
+  }
+  function olaAMano() {
+    const v = ventana({ arriba: true, titulo: 'Escribir remito o pedido', si: 'Buscar', cuerpo: '<input class="campo may" placeholder="Ej: 15648 o NTS 3885" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search">', alSi: w => { const t = w.querySelector('input').value; if (!t.trim()) return false; leerOla(t, true); window.scrollTo(0, 0); } });
+    const f = v.querySelector('input'); f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); v.querySelector('[data-si]').click(); } }; f.focus();
+  }
+  /** manda lo que haya en cola; con traer, aunque no haya nada (para ver si cambió algo en la web) */
+  async function enviarOla(traer) {
+    if (!oa || oEnvia || oFin) return; const id = oa.id, lote = cola(id).slice(0, 200); if (!lote.length && !traer) return; oEnvia = true; clearTimeout(oReint);
+    try {
+      const r = await pedir('olaAvance', [{ id: id, escaneos: lote }]); oEnvia = false; if (!r) return; oSinRed = false; quitarEnviados(id, lote);
+      if (!oa || oa.id !== id || oFin) return; oa = r; if (r.estado === 'TERMINADA') return finOla(r); pintarOla(); if (cola(id).length) enviarOla();
+    } catch (e) { oEnvia = false; if (oa && oa.id === id && !oFin) falloOla(e.message); }
+  }
+  function falloOla(m) {
+    if (/OLA_CAMBIO/.test(m)) { const c = esCarga(); ponerCola(oa.id, []); destrabar(); cerrarVentanas(); pOlas(); ventana({ titulo: c ? 'Esta carga cambió' : 'Esta auditoría cambió', texto: m.split('OLA_CAMBIO:')[1].trim(), si: 'Entendido', no: null }); return; }
+    oSinRed = true; pintarOla(); clearTimeout(oReint); oReint = setTimeout(() => { if (pantalla === 'ola') enviarOla(); }, 8000);
+  }
+  function pedirFinOla() {
+    if (!oa || oFin) return; const c = esCarga(), n = oa.pedidos.length, f = n - hechosDe(oa).size;
+    if (!f) return ventana({ titulo: c ? 'Terminar la carga' : 'Terminar la auditoría', texto: c ? 'Se cargaron los ' + n + ' pedidos.' : 'Están los ' + n + ' pedidos.', si: 'Terminar', alSi: () => { terminarOla(''); } });
+    if (!c) return ventana({ titulo: 'Terminar la auditoría', texto: (f === 1 ? 'Falta 1 pedido: queda' : 'Faltan ' + f + ' pedidos: quedan') + ' «No encontrado».', si: 'Terminar', alSi: () => { terminarOla(''); } });
+    const M = ['No entró en el transporte', 'No está en el playón', 'Queda para otro viaje'];
+    const v = ventana({ arriba: true, titulo: (f === 1 ? 'Falta 1 pedido' : 'Faltan ' + f + ' pedidos') + '. ¿Por qué?', no: 'Seguir cargando', si: 'Terminar', cuerpo: '<div class="sku">' + M.map(x => '<button type="button" data-m>' + x + '</button>').join('') + '</div><input class="campo" style="font-size:16px" placeholder="Otro motivo" maxlength="160" autocomplete="off">', alSi: w => { const e = w.querySelector('.on'), t = e ? e.textContent : w.querySelector('input').value.trim(); if (t.length < 3) { w.querySelector('input').focus(); return false; } terminarOla(t); } });
+    const i = v.querySelector('input'); v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { v.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); i.value = ''; }); i.oninput = () => v.querySelectorAll('[data-m]').forEach(x => x.classList.remove('on'));
+  }
+  async function terminarOla(motivo) {
+    if (!oa || oFin) return; const id = oa.id; oFin = true; clearTimeout(oReint); pintarOla();
+    try { const r = await pedir('terminarOla', [{ id: id, escaneos: cola(id), motivo: motivo }]); oFin = false; if (!r) return; ponerCola(id, []); if (pantalla === 'ola') finOla(r); }
+    catch (e) { oFin = false; if (pantalla !== 'ola') return; if (/OLA_CAMBIO/.test(e.message)) return falloOla(e.message); sonar(false); oRes = resOla(3, 'No se pudo terminar', null, e.message + ' Tocá «Terminar» de nuevo: lo escaneado no se pierde.'); pintarOla(); window.scrollTo(0, 0); }
+  }
+  function finOla(o) {
+    destrabar(); cerrarVentanas(); Cam.cerrar(true); oa = null; ponerCola(o.id, []); sonar(true); const c = esCarga(), no = o.pedidos.filter(p => !p.ok), n = o.pedidos.length;
+    poner('olaFin', cabecera(sinFecha(o), true) + '<div class="res t' + (no.length ? 3 : 1) + '" style="padding:20px"><h3 style="font-size:24px">✓ ' + (c ? 'Carga terminada' : 'Auditoría terminada') + '</h3><p style="font-size:16px;font-weight:600">' + (n - no.length) + ' de ' + plural(n, 'pedido', 'pedidos') + ' · ' + esc(hhmm(o.inicio)) + ' a ' + esc(hhmm(o.fin)) + '</p>' + (o.motivo ? '<p class="ojo">' + esc(o.motivo) + '</p>' : '') + '</div>' +
+      (no.length ? '<div class="tar"><b style="font-size:14px;color:var(--av)">' + (c ? 'No se cargaron · ' : 'No encontrados · ') + no.length + '</b>' + no.slice(0, 60).map(p => '<div class="fal"><div class="cr"><b>' + esc(p.cli) + '</b><small>' + esc(refDe(p)) + '</small></div></div>').join('') + '</div>' : '') + '<div class="hueco"></div><button class="btn g" id="oListo">Listo</button>');
+    enlazarCab(() => pOlas()); $('oListo').onclick = () => pOlas();
   }
 
   /* ==================== ARRANQUE ==================== */
