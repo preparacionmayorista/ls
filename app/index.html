@@ -101,7 +101,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 <script>
 (function () {
   'use strict';
-  const VERSION = '1.7';
+  const VERSION = '1.8';
   const INACTIVO_MIN = 10, OCULTO_MIN = 3;   // igual que en el handheld
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -808,6 +808,9 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   const hechosDe = o => new Set(o.pedidos.filter(p => p.ok).map(p => p.k).concat(cola(o.id).filter(e => e.res === 'OK').map(e => e.k)));
   // carga parcial: clave → bultos y pallets que suben. Vale lo último que se anotó, también lo que todavía no salió del teléfono. El que va completo no está
   const parcDe = o => { const m = {}; if (o.tipo !== 'CARGA') return m; o.pedidos.forEach(p => { if (p.parc) m[p.k] = p.parc; }); cola(o.id).forEach(e => { if (e.res === 'PARCIAL') { const d = e.det.split('|'); m[e.k] = { b: Number(d[0]) || 0, p: Number(d[1]) || 0 }; } }); o.pedidos.forEach(p => { const q = m[p.k]; if (q && q.b >= (Number(p.bt) || 0) && q.p >= (Number(p.pal) || 0)) delete m[p.k]; }); return m; };
+  // carga extra: lo que sube sin ser un pedido (muestra, repuesto…), también lo que todavía no salió del teléfono
+  const extrasDe = o => { const q = cola(o.id), m = new Map((o.extras || []).map(x => [x.k, x])); q.forEach(e => { if (e.res === 'EXTRA') { const i = e.det.indexOf('|'); m.set(e.k, { k: e.k, q: Number(e.det.slice(0, i)), n: e.det.slice(i + 1), hora: e.h }); } }); q.forEach(e => { if (e.res === 'EXTRA_NO') m.delete(e.k); }); return [...m.values()]; };
+  const htmlExtras = l => l.map((x, i) => '<div class="fal" data-ext="' + i + '"><b>' + esc(x.n) + '</b><small>' + esc(hhmm(x.hora)) + '</small><span>' + plural(x.q, 'unidad', 'unidades') + '</span></div>').join('');
   const otraPos = p => p.ubi && p.ubi !== 'PLAYÓN' ? p.ubi : '';   // la posición, si no está en el playón (RACK 37, CROSSDOCKING…)
   const bultosDe = (p, q) => !q && !Number(p.bt) && p.uni ? plural(p.uni, 'unidad', 'unidades') : (q ? q.b + ' de ' : '') + plural(Number(p.bt) || 0, 'bulto', 'bultos'), restoDe = (p, q) => [p.bt > q.b && plural(p.bt - q.b, 'bulto', 'bultos'), p.pal > q.p && plural(p.pal - q.p, 'pallet', 'pallets')].filter(Boolean).join(' y ');
   async function traerOlas() {
@@ -840,9 +843,9 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     oa = o; ajenos = null; oUlt = ''; oSinRed = false; oFin = false; const c = esCarga(), v = viajeDe(o);
     oRes = '<div class="res"><h4>' + (c ? 'Escaneá antes de subir' : 'Escaneá cada pedido') + '</h4><p>Una sola etiqueta por pedido alcanza.</p></div>';
     poner('ola', cabecera(sinFecha(o), true) + (v ? '<p style="color:var(--suave);font-weight:600">' + esc(v) + '</p>' : '') + (o.nota ? '<p class="nota">' + esc(o.nota) + '</p>' : '') +
-      '<div><div class="gran" id="oProg"></div><div class="barra b2" id="oBarC"><i id="oBar"></i></div><p class="mini" id="oSub" style="margin-top:6px"></p></div><button class="btn esc" id="oEsc">' + IC.cod + (c ? 'Escanear pedido' : 'Escanear etiquetas') + '</button><button class="btn tono" id="oMano" style="min-height:46px;font-size:14px">Escribir remito o pedido</button><div id="oRes"></div>' +
-      '<div class="tar"><b style="font-size:14px" id="oFT"></b><div id="oFal"></div></div><div class="tar" id="oHC"><b class="ok" style="font-size:14px" id="oHT"></b><div id="oHec"></div></div><div class="hueco"></div><button class="btn g" id="oTer"></button><p class="mini" id="oPie"></p>');
-    enlazarCab(() => { if (!oFin) pOlas(); }); $('oEsc').onclick = escanearOla; $('oMano').onclick = olaAMano; $('oTer').onclick = pedirFinOla; pintarOla(); enviarOla(true); traerAjenos(o.id);
+      '<div><div class="gran" id="oProg"></div><div class="barra b2" id="oBarC"><i id="oBar"></i></div><p class="mini" id="oSub" style="margin-top:6px"></p></div><button class="btn esc" id="oEsc">' + IC.cod + (c ? 'Escanear pedido' : 'Escanear etiquetas') + '</button><button class="btn tono" id="oMano" style="min-height:46px;font-size:14px">Escribir remito o pedido</button>' + (c && Array.isArray(o.extras) ? '<button class="btn sec" id="oExtra" style="min-height:46px;font-size:14px">+ Carga extra</button>' : '') + '<div id="oRes"></div>' +
+      '<div class="tar"><b style="font-size:14px" id="oFT"></b><div id="oFal"></div></div><div class="tar" id="oHC"><b class="ok" style="font-size:14px" id="oHT"></b><div id="oHec"></div></div><div class="tar oc" id="oXC"><b style="font-size:14px" id="oXT"></b><div id="oXL"></div></div><div class="hueco"></div><button class="btn g" id="oTer"></button><p class="mini" id="oPie"></p>');
+    enlazarCab(() => { if (!oFin) pOlas(); }); $('oEsc').onclick = escanearOla; $('oMano').onclick = olaAMano; if ($('oExtra')) $('oExtra').onclick = cargaExtra; $('oTer').onclick = pedirFinOla; pintarOla(); enviarOla(true); traerAjenos(o.id);
   }
   function traerAjenos(id) { pedir('olaAjenos', [id]).then(r => { if (r && oa && oa.id === id) ajenos = r.ajenos || []; }).catch(() => setTimeout(() => { if (oa && oa.id === id && !ajenos && pantalla === 'ola') traerAjenos(id); }, 15000)); }
   function pintarOla() {
@@ -851,7 +854,8 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     $('oProg').textContent = n === P.length ? (c ? 'Cargados los ' : 'Contados los ') + P.length + ' ✓' : n + ' de ' + P.length; $('oBar').style.width = (P.length ? n / P.length * 100 : 0) + '%'; $('oBarC').classList.toggle('ok', n === P.length);
     $('oSub').textContent = c ? si.reduce((t, p) => t + (pa[p.k] ? pa[p.k].b : Number(p.bt) || 0), 0) + ' de ' + plural(sumaB(P), 'bulto', 'bultos') : 'pedidos contados'; $('oRes').innerHTML = oRes; const u = c && !oFin ? P.find(p => p.k === oUlt && (Number(p.bt) || Number(p.pal))) : null; if (u) { const b = document.createElement('button'); b.className = 'btn sec'; b.style.cssText = 'min-height:46px;font-size:14px;margin-top:8px'; b.dataset.par = P.indexOf(u); b.textContent = pa[u.k] ? 'Cambiar lo que sube' : 'Carga parcial'; $('oRes').appendChild(b); } $('oFT').textContent = no.length ? 'Faltan · ' + no.length : 'No falta ninguno ✓';
     $('oFal').innerHTML = no.slice(0, 60).map(p => fila(p, bultosDe(p, pa[p.k]))).join('') + mas(no); $('oHC').classList.toggle('oc', !n); $('oHT').textContent = (c ? 'Cargados · ' : 'Contados · ') + n; $('oHec').innerHTML = si.slice(0, 60).map(p => fila(p, pa[p.k] ? '<span style="color:var(--av)">' + pa[p.k].b + ' de ' + p.bt + '</span>' : '✓ ' + hhmm(p.hora), c)).join('') + mas(si); $('m').querySelectorAll('[data-par]').forEach(b => b.onclick = () => cargaParcial(P[+b.dataset.par].k));
-    $('oTer').disabled = oFin || (c && !n); $('oTer').textContent = oFin ? 'Terminando…' : c ? 'Terminar carga' : 'Terminar auditoría'; $('oEsc').disabled = $('oMano').disabled = oFin;
+    const X = c ? extrasDe(oa) : []; $('oXC').classList.toggle('oc', !X.length); $('oXT').textContent = 'Carga extra · ' + X.length; $('oXL').innerHTML = htmlExtras(X); $('oXL').querySelectorAll('[data-ext]').forEach(b => b.onclick = () => quitarExtra(X[+b.dataset.ext])); if ($('oExtra')) $('oExtra').disabled = oFin;
+    $('oTer').disabled = oFin || (c && !n && !X.length); $('oTer').textContent = oFin ? 'Terminando…' : c ? 'Terminar carga' : 'Terminar auditoría'; $('oEsc').disabled = $('oMano').disabled = oFin;
     $('oPie').textContent = nc ? (oSinRed ? 'Sin señal: ' + plural(nc, 'escaneo guardado', 'escaneos guardados') + ' en el teléfono. Salen solos.' : 'Enviando…') : 'Todo enviado a la web ✓'; $('oPie').style.color = nc && oSinRed ? 'var(--av)' : ''; Cam.sub();
   }
   const resOla = (tipo, titulo, p, det) => { const q = p && tipo !== 3 && oa ? parcDe(oa)[p.k] : null; oUlt = p && tipo !== 3 ? p.k : ''; return '<div class="res t' + tipo + '"><h4>' + (tipo === 1 ? '✓ ' : tipo === 3 ? '✕ ' : '• ') + esc(titulo) + '</h4>' + (p ? '<h3>' + esc(p.cli) + '</h3><p>' + esc(refDe(p)) + '</p>' + (tipo !== 3 && (p.bt > 0 || p.uni > 0) ? '<p class="bul">' + (esCarga() ? 'Subí ' : '') + bultosDe(p, q) + (p.des ? ' · ' + esc(p.des) : '') + '</p>' + (q ? '<p class="ojo">Queda en depósito: ' + esc(restoDe(p, q)) + '</p>' : '') : '') : '') + (det ? '<p class="ojo">' + esc(det) + '</p>' : '') + '</div>'; };
@@ -898,6 +902,15 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     const ver = () => { const x = lee(), falta = !fb.value || (fp && !fp.value); e.style.color = !x && !falta ? 'var(--err)' : ''; e.textContent = x ? (restoDe(p, { b: x[0], p: x[1] }) ? 'Queda en depósito: ' + restoDe(p, { b: x[0], p: x[1] }) + '.' : 'Va completo.') : falta ? 'Poné lo que sube al transporte.' : 'Revisá: hay ' + plural(bt, 'bulto', 'bultos') + (pal ? ' y ' + plural(pal, 'pallet', 'pallets') : '') + '.'; };
     [fb, fp].forEach(f => { if (f) { f.oninput = ver; f.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (f === fb && fp && !fp.value) fp.focus(); else v.querySelector('[data-si]').click(); } }; } }); const t = v.querySelector('[data-todo]'); if (t) t.onclick = () => { v.remove(); guardar(bt, pal); }; ver(); fb.focus();
   }
+  /** algo que sube y no es un pedido: nombre y cantidad. Queda en el informe de la carga */
+  function cargaExtra() {
+    if (esperar()) return;
+    const v = ventana({ arriba: true, titulo: 'Carga extra', si: 'Agregar', cuerpo: '<div><label class="lab">QUÉ ES</label><input class="campo" data-n placeholder="Ej: Muestra, repuesto…" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="next" style="font-size:17px"></div><div><label class="lab">CANTIDAD</label><input class="campo cen" data-q inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="done" value="1"></div>',
+      alSi: () => { const n = fn.value.replace(/[|\s]+/g, ' ').trim(), q = entero(fq.value, 1, 9999); if (n.length < 2) { fn.focus(); return false; } if (q == null) { fq.focus(); fq.select(); return false; } if (esperar()) return;
+        anotarOla('', 'EXTRA', 'X|' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9) + 'x', q + '|' + n); sonar(true); oRes = resOla(1, 'Carga extra anotada', { k: '', cli: n, ped: plural(q, 'unidad', 'unidades') }); pintarOla(); window.scrollTo(0, 0); enviarOla(); } });
+    const fn = v.querySelector('[data-n]'), fq = v.querySelector('[data-q]'); fn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); fq.focus(); fq.select(); } }; fq.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); v.querySelector('[data-si]').click(); } }; fn.focus();
+  }
+  function quitarExtra(x) { if (esperar()) return; ventana({ titulo: '¿Quitar «' + x.n + '»?', texto: 'Deja de figurar en la carga.', si: 'Quitar', alSi: () => { if (esperar()) return; anotarOla('', 'EXTRA_NO', x.k, ''); oRes = ''; oUlt = ''; pintarOla(); enviarOla(); } }); }
   /** etiqueta de otro pedido: pantalla roja; no se puede seguir hasta tocar «Entendido» */
   function trabar(cod, p) {
     destrabar(); alarma(); const d = document.createElement('div'); d.id = 'traba'; d.setAttribute('role', 'alertdialog');
@@ -928,8 +941,8 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     oSinRed = true; pintarOla(); clearTimeout(oReint); oReint = setTimeout(() => { if (pantalla === 'ola') enviarOla(); }, 8000);
   }
   function pedirFinOla() {
-    if (!oa || oFin) return; const c = esCarga(), n = oa.pedidos.length, h = hechosDe(oa), f = n - h.size, np = Object.keys(parcDe(oa)).filter(k => h.has(k)).length;
-    if (!f) return ventana({ titulo: c ? 'Terminar la carga' : 'Terminar la auditoría', texto: c ? 'Se cargaron los ' + n + ' pedidos' + (np ? ', ' + (np === 1 ? 'uno' : np) + ' en parte: el resto queda en depósito.' : '.') : 'Están los ' + n + ' pedidos.', si: 'Terminar', alSi: () => { terminarOla(''); } });
+    if (!oa || oFin) return; const c = esCarga(), n = oa.pedidos.length, h = hechosDe(oa), f = n - h.size, np = Object.keys(parcDe(oa)).filter(k => h.has(k)).length, nx = c ? extrasDe(oa).length : 0;
+    if (!f) return ventana({ titulo: c ? 'Terminar la carga' : 'Terminar la auditoría', texto: c ? 'Se cargaron los ' + n + ' pedidos' + (np ? ', ' + (np === 1 ? 'uno' : np) + ' en parte: el resto queda en depósito.' : '.') + (nx ? ' Además, ' + plural(nx, 'carga extra', 'cargas extra') + '.' : '') : 'Están los ' + n + ' pedidos.', si: 'Terminar', alSi: () => { terminarOla(''); } });
     if (!c) return ventana({ titulo: 'Terminar la auditoría', texto: (f === 1 ? 'Falta 1 pedido: queda' : 'Faltan ' + f + ' pedidos: quedan') + ' «No encontrado».', si: 'Terminar', alSi: () => { terminarOla(''); } });
     const M = ['No entró en el transporte', 'No está en el playón', 'Queda para otro viaje'];
     const v = ventana({ arriba: true, titulo: (f === 1 ? 'Falta 1 pedido' : 'Faltan ' + f + ' pedidos') + '. ¿Por qué?', no: 'Seguir cargando', si: 'Terminar', cuerpo: '<div class="sku">' + M.map(x => '<button type="button" data-m>' + x + '</button>').join('') + '</div><input class="campo" style="font-size:16px" placeholder="Otro motivo" maxlength="160" autocomplete="off">', alSi: w => { const e = w.querySelector('.on'), t = e ? e.textContent : w.querySelector('input').value.trim(); if (t.length < 3) { w.querySelector('input').focus(); return false; } terminarOla(t); } });
@@ -941,9 +954,10 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     catch (e) { oFin = false; if (pantalla !== 'ola') return; if (/OLA_CAMBIO/.test(e.message)) return falloOla(e.message); sonar(false); oRes = resOla(3, 'No se pudo terminar', null, e.message + ' Tocá «Terminar» de nuevo: lo escaneado no se pierde.'); pintarOla(); window.scrollTo(0, 0); }
   }
   function finOla(o) {
-    destrabar(); cerrarVentanas(); Cam.cerrar(true); oa = null; ponerCola(o.id, []); sonar(true); const c = esCarga(), no = o.pedidos.filter(p => !p.ok), n = o.pedidos.length, pa = parcDe(o), ep = o.pedidos.filter(p => p.ok && pa[p.k]);
+    destrabar(); cerrarVentanas(); Cam.cerrar(true); oa = null; ponerCola(o.id, []); sonar(true); const c = esCarga(), no = o.pedidos.filter(p => !p.ok), n = o.pedidos.length, pa = parcDe(o), ep = o.pedidos.filter(p => p.ok && pa[p.k]), X = c ? extrasDe(o) : [];
     poner('olaFin', cabecera(sinFecha(o), true) + '<div class="res t' + (no.length ? 3 : 1) + '" style="padding:20px"><h3 style="font-size:24px">✓ ' + (c ? 'Carga terminada' : 'Auditoría terminada') + '</h3><p style="font-size:16px;font-weight:600">' + (n - no.length) + ' de ' + plural(n, 'pedido', 'pedidos') + ' · ' + esc(hhmm(o.inicio)) + ' a ' + esc(hhmm(o.fin)) + '</p>' + (o.motivo ? '<p class="ojo">' + esc(o.motivo) + '</p>' : '') + '</div>' +
       (ep.length ? '<div class="tar"><b style="font-size:14px;color:var(--av)">Cargados en parte · ' + ep.length + '</b>' + ep.map(p => '<div class="fal"><b>' + esc(p.cli) + '</b><small>' + esc(refDe(p)) + '</small><span style="color:var(--av)">' + (p.bt - pa[p.k].b === 1 ? 'queda 1' : 'quedan ' + (p.bt - pa[p.k].b)) + '</span></div>').join('') + '</div>' : '') +
+      (X.length ? '<div class="tar"><b style="font-size:14px">Carga extra · ' + X.length + '</b>' + htmlExtras(X) + '</div>' : '') +
       (no.length ? '<div class="tar"><b style="font-size:14px;color:var(--av)">' + (c ? 'No se cargaron · ' : 'No encontrados · ') + no.length + '</b>' + no.slice(0, 60).map(p => '<div class="fal"><b>' + esc(p.cli) + '</b><small>' + esc(refDe(p)) + '</small></div>').join('') + '</div>' : '') + '<div class="hueco"></div><button class="btn g" id="oListo">Listo</button>');
     enlazarCab(() => pOlas()); $('oListo').onclick = () => pOlas();
   }
