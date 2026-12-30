@@ -76,7 +76,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 #cam .bt{ background:rgba(22,22,27,.82); border-radius:12px; min-width:46px; height:44px; padding:0 13px; font-weight:700; font-size:14px; } #cam .bt.on{ background:var(--vio); }
 #mira{ position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); width:86%; max-width:430px; height:34%; max-height:230px; border-radius:20px; box-shadow:0 0 0 3px rgba(255,255,255,.85), 0 0 0 200vmax rgba(0,0,0,.38); transition:box-shadow .15s; } #mira.qr{ width:68%; max-width:300px; height:auto; max-height:none; aspect-ratio:1; }
 #mira.lee{ box-shadow:0 0 0 3px var(--viotxt), 0 0 0 200vmax rgba(0,0,0,.38); } #mira.bien{ box-shadow:0 0 0 6px var(--ok), 0 0 0 200vmax rgba(0,0,0,.38); } #mira.mal{ box-shadow:0 0 0 6px var(--err), 0 0 0 200vmax rgba(0,0,0,.38); }
-#camMsg{ position:absolute; left:20px; right:20px; bottom:14px; text-align:center; font-weight:600; font-size:14px; text-shadow:0 1px 4px #000; }
+#camMsg{ position:absolute; left:20px; right:20px; bottom:14px; text-align:center; font-weight:600; font-size:14px; text-shadow:0 1px 4px #000; } #camMsg small{ display:block; margin-top:4px; font-weight:400; font-size:11px; opacity:.75; }
 #cam .abj{ padding:14px 16px calc(14px + var(--aba)); background:var(--bg); display:flex; flex-direction:column; gap:10px; } #cam .abj .res h3{ font-size:19px; }
 @media (max-width:400px){ #camX span{ display:none; } #cam .bt{ min-width:42px; padding:0 10px; } }
 @media (max-height:600px){ .menu button{ min-height:64px; } #mira{ height:42%; } }
@@ -101,7 +101,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
 <script>
 (function () {
   'use strict';
-  const VERSION = '1.8';
+  const VERSION = '1.9';
   const INACTIVO_MIN = 10, OCULTO_MIN = 3;   // igual que en el handheld
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -162,7 +162,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   const despertarAudio = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch (e) {} };
   function sonar(ok) {
     try {
-      if (!audio) return; const o = audio.createOscillator(), g = audio.createGain(); o.connect(g); g.connect(audio.destination);
+      if (!audio) return; if (audio.state !== 'running') audio.resume(); const o = audio.createOscillator(), g = audio.createGain(); o.connect(g); g.connect(audio.destination);
       o.frequency.value = ok ? 1250 : 220; o.type = ok ? 'sine' : 'square'; g.gain.value = ok ? 0.16 : 0.2; o.start(); o.stop(audio.currentTime + (ok ? 0.09 : 0.42));
     } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate(ok ? 30 : [120, 70, 120]); } catch (e) {}
@@ -231,15 +231,51 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   }
 
   /* ==================== CÁMARA ====================
-   * modo «uno»: lee un código y espera a que toques de nuevo (como el gatillo del lector: nunca suma dos veces solo).
-   * modo «seguido»: va leyendo sin parar (auditoría). Un mismo código se vuelve a tomar recién cuando salió de la imagen. */
+   * Lee de corrido: se abre una vez y no se detiene entre un código y otro. Un código se toma cuando se lo vio dos veces, y el mismo vuelve a contar
+   * recién cuando salió de la imagen: dejar el teléfono apuntando nunca suma dos veces. Mientras hay una ventana (o la pantalla roja) encima, no lee. */
   const LINEALES = ['EAN-13', 'EAN-8', 'UPC-A', 'UPC-E', 'Code128', 'Code39', 'Code93', 'ITF'];
-  let lectorListo = null;
-  function prepararLector() {
-    if (!window.ZXingWASM) return Promise.reject(new Error('No cargó el lector de códigos. Cerrá la app y volvé a abrirla con señal.'));
-    if (!lectorListo) lectorListo = Promise.resolve(ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => new URL('lector-2.2.4.wasm', location.href.split('#')[0]).href }, fireImmediately: true })).catch(e => { lectorListo = null; throw new Error('No cargó el lector de códigos. Revisá la señal y probá de nuevo.'); });
-    return lectorListo;
+  const dormir = ms => new Promise(z => setTimeout(z, ms));
+  /** en el iPhone algunos pedidos a la cámara a veces no contestan nunca: con esto, a los ms sigue igual */
+  const conTope = (p, ms, error) => new Promise((bien, mal) => { const t = setTimeout(() => error ? mal(error) : bien(), ms); Promise.resolve(p).then(r => { clearTimeout(t); bien(r); }, e => { clearTimeout(t); mal(e); }); });
+  /** enfoca las barras por software: con la imagen algo movida o fuera de foco, el lector aguanta bastante más. r = a cuántos puntos compara */
+  function enfocar(D, r) {
+    const W = D.width, H = D.height, d = D.data, L = new Float32Array(W * H), o = new ImageData(W, H), q = o.data;
+    for (let y = 0; y < H; y++) { const a = Math.max(0, y - 2) * W * 4, b = y * W * 4, c = Math.min(H - 1, y + 2) * W * 4; for (let x = 0; x < W; x++) { const i = x * 4 + 1; L[y * W + x] = (d[a + i] + 2 * d[b + i] + d[c + i]) / 4; } }
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const j = i * 4; q[j] = q[j + 1] = q[j + 2] = 3 * L[i] - L[x >= r ? i - r : i] - L[x < W - r ? i + r : i]; q[j + 3] = 255; }
+    return o;
   }
+  /** El lector trabaja aparte de la pantalla, así la imagen no se frena. Si se cuelga o falla seguido, se reinicia solo; si el teléfono no lo permite, lee en la misma pantalla. */
+  const Lector = (function () {
+    let listo = null, w = null, espera = new Map(), id = 0, fallas = 0, caidas = 0, wasm = null, codigo = null;
+    const mal = () => new Error('No cargó el lector de códigos. Revisá la señal y probá de nuevo.');
+    function matar() { if (w) { w.onmessage = w.onerror = null; w.terminate(); } w = null; listo = null; const l = [...espera.values()]; espera.clear(); l.forEach(x => x.mal(new Error('reinicio'))); }
+    const mandar = (m, tr, ms) => new Promise((bien, no) => { const n = ++id, t = setTimeout(() => { caidas++; matar(); }, ms), fin = f => x => { clearTimeout(t); espera.delete(n); f(x); }; espera.set(n, { bien: fin(bien), mal: fin(no) }); try { w.postMessage(Object.assign({ n: n }, m), tr || []); } catch (e) { espera.get(n).mal(e); } });
+    async function aparte() {
+      const bajar = u => fetch(new URL(u, location.href.split('#')[0]).href).then(r => { if (!r.ok) throw mal(); return r.arrayBuffer(); });
+      if (!wasm) { const r = await Promise.all([bajar('lector-2.2.4.wasm'), bajar('lector-2.2.4.js')]); wasm = r[0]; codigo = r[1]; }
+      const url = URL.createObjectURL(new Blob([codigo, '\n;' + enfocar + '\n;onmessage=async e=>{const m=e.data;try{if(m.wasm){await ZXingWASM.prepareZXingModule({overrides:{wasmBinary:m.wasm},fireImmediately:true});postMessage({n:m.n,r:1});return;}const l=await ZXingWASM.readBarcodes(m.r?enfocar(m.img,m.r):m.img,m.op);postMessage({n:m.n,r:l.map(x=>({text:x.text,format:x.format,isValid:x.isValid,position:x.position}))});}catch(x){postMessage({n:m.n,e:String(x&&x.message||x)});}};'], { type: 'text/javascript' }));
+      try {
+        w = new Worker(url); w.onmessage = e => { const x = espera.get(e.data.n); if (x) e.data.e ? x.mal(new Error(e.data.e)) : x.bien(e.data.r); }; w.onerror = () => { caidas++; matar(); };
+        await mandar({ wasm: wasm }, null, 10000);
+      } finally { URL.revokeObjectURL(url); }
+    }
+    async function aca() {
+      if (!window.ZXingWASM) throw new Error('No cargó el lector de códigos. Cerrá la app y volvé a abrirla con señal.');
+      await ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => new URL('lector-2.2.4.wasm', location.href.split('#')[0]).href }, fireImmediately: true });
+    }
+    function preparar() {
+      if (!listo) { const p = (window.Worker && caidas < 3 ? aparte().catch(e => { if (w) matar(); if (!wasm) throw e; caidas = 3; return aca(); }) : aca()).catch(e => { if (listo === p) listo = null; throw e.message.startsWith('No cargó') ? e : mal(); }); listo = p; }
+      return listo;
+    }
+    return {
+      preparar, get aparte() { return !!w; },
+      async leer(img, op, r) {
+        await preparar(); const mio = w;
+        try { const res = mio ? await mandar({ img: img, op: op, r: r }, img.data ? [img.data.buffer] : null, img.data ? 4000 : 20000) : await ZXingWASM.readBarcodes(r ? enfocar(img, r) : img, op); fallas = 0; return res; }
+        catch (e) { if (++fallas >= 3) { fallas = 0; if (mio && mio === w) { caidas++; matar(); } } throw e; }
+      }
+    };
+  })();
   /** UPC-E (código corto) → UPC-A, que es como figura en la base */
   function upcE(t) {
     if (!/^[01]\d{7}$/.test(t)) return t;
@@ -254,152 +290,182 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     return { t: r.format === 'UPC-E' ? upcE(t) : t, f: r.format, p: r.position };
   };
   const Cam = (function () {
-    let st = null, op = null, leyendo = false, vuelta = 0, visto = {}, ultimo = {}, apagar = 0, zoom = 1, camaras = [], cual = '', luz = false, abriendo = false, traba = null, base = 1, sacando = false, desde = 0, turno = 0, cambios = 0, usa = '', lente = LS.get('lenteOk', '');
-    LS.del('camara');   // antes, tocar ⟳ una vez dejaba esa lente guardada para siempre (y si era la que no enfoca de cerca, no leía más)
+    let st = null, op = null, leyendo = false, vuelta = 0, visto = {}, tomado = {}, actual = '', actualH = 0, apagar = 0, zoom = 1, camaras = [], cual = '', luz = false, abriendo = false, traba = null, base = 1, sacando = false;
+    let desde = 0, pasada = 0, cuadro = { t: -1, h: 0 }, revividas = 0, ritmo = 0;
+    LS.del('camara'); LS.del('lenteOk');   // versiones anteriores dejaban guardada una lente que podía no enfocar de cerca
     const lienzo = document.createElement('canvas');
     const abierta = () => $('cam').classList.contains('on');
     const pista = () => st && st.getVideoTracks()[0];
     const viva = () => { const t = pista(); return !!(t && t.readyState === 'live'); };
     function soltar() { clearTimeout(apagar); leyendo = false; if (st) st.getTracks().forEach(t => { t.onended = null; t.stop(); }); st = null; luz = false; $('vid').srcObject = null; }
-    const pedirStream = v => navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 } }, v) });
-    /* Arranca con la cámara de siempre. Si en 4 segundos no lee nada, prueba sola con la «triple» o «doble gran angular», que cambia a la lente que enfoca de cerca (en varios iPhone
-       la principal no enfoca a menos de 20 cm), y vuelve. La que logra leer queda recordada para la próxima; la que se elige con ⟳ vale solo hasta cerrar la app. */
-    const MULTI = /triple|dual wide|(doble|dual).*gran angular|gran angular.*(doble|dual)/i, lenteCerca = () => (camaras.find(d => /triple/i.test(d.label)) || camaras.find(d => MULTI.test(d.label)) || {}).deviceId || '';
-    /** en esa cámara, según la versión de iOS, el zoom 1 puede ser la ultra gran angular (se ve todo lejos): ahí la vista normal es 2 */
-    const medirBase = () => { base = 1; try { const z = puede().zoom; if (MULTI.test(pista().label) && z && z.min >= 1 && z.max >= 4) base = 2; } catch (e) {} };
-    async function otraLente(mia) {
-      const m = lenteCerca(), va = lente && lente === m ? '' : m; if (cual || va === lente || abriendo) return true;
-      const de = op; abriendo = true; cambios++; lente = va;
-      try { await encender(); if (op === de && mia === vuelta) { leyendo = true; visto = {}; } } catch (e) { if (op === de) falla(e); }
-      finally { abriendo = false; if (op && op !== de) disparar(); }
-      return leyendo && op === de && mia === vuelta;
+    function pedirStream(v) {
+      let tarde = false; const p = navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 } }, v) });
+      p.then(s => { if (tarde) s.getTracks().forEach(t => t.stop()); }, () => {});
+      return conTope(p, 25000, Object.assign(new Error('no contesta'), { name: 'NoContesta' })).catch(e => { tarde = true; throw e; });
     }
+    const andar = () => conTope($('vid').play(), 1500).catch(() => {});
+    /** en la cámara «triple» o «doble», según la versión de iOS, el zoom 1 puede ser la ultra gran angular (se ve todo lejos): ahí la vista normal es 2 */
+    const MULTI = /triple|dual wide|(doble|dual).*gran angular|gran angular.*(doble|dual)/i;
+    const medirBase = () => { base = 1; try { const z = puede().zoom; if (MULTI.test(pista().label) && z && z.min >= 1 && z.max >= 4) base = 2; } catch (e) {} };
     async function encender() {
-      const pide = cual || lente; if (viva() && usa === pide) { clearTimeout(apagar); const v = $('vid'); if (v.srcObject !== st) v.srcObject = st; await v.play().catch(() => {}); if (op && zoom !== op.zoom) await ponerZoom(op.zoom); botones(); return; }
-      soltar(); usa = pide;
+      cuadro = { t: -1, h: Date.now() };
+      if (viva()) { clearTimeout(apagar); const v = $('vid'); if (v.srcObject !== st) v.srcObject = st; await andar(); if (op && zoom !== op.zoom) await ponerZoom(op.zoom); cuadro.h = Date.now(); botones(); return; }
+      soltar();
       if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw Object.assign(new Error('sin cámara'), { name: 'NoHay' });
       let s;
-      try { s = await pedirStream(pide ? { deviceId: { exact: pide } } : { facingMode: { ideal: 'environment' } }); }
-      catch (e) { if (!pide || e.name === 'NotAllowedError') throw e; cual = lente = usa = ''; LS.del('lenteOk'); s = await pedirStream({ facingMode: { ideal: 'environment' } }); }
+      try { s = await pedirStream(cual ? { deviceId: { exact: cual } } : { facingMode: { ideal: 'environment' } }); }
+      catch (e) { if (!cual || e.name === 'NotAllowedError' || e.name === 'NoContesta') throw e; cual = ''; s = await pedirStream({ facingMode: { ideal: 'environment' } }); }
       if (!op) { s.getTracks().forEach(t => t.stop()); return; }          // se cerró mientras pedía el permiso
-      st = s; pista().onended = () => { if (abierta()) falla({ name: 'Cortada' }); };
-      const v = $('vid'); v.srcObject = st; await v.play().catch(() => {}); medirBase();
+      st = s; const v = $('vid'); v.srcObject = st; await andar(); if (st !== s) return; medirBase();
       zoom = 1; if (op && (op.zoom > 1 || base > 1)) await ponerZoom(op.zoom);
-      try { camaras = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && !/front|frontal|delantera|user|truedepth/i.test(d.label)); } catch (e) { camaras = []; }
-      botones();
+      try { camaras = ((await conTope(navigator.mediaDevices.enumerateDevices(), 1500)) || []).filter(d => d.kind === 'videoinput' && !/front|frontal|delantera|user|truedepth/i.test(d.label)); } catch (e) { camaras = []; }
+      cuadro.h = Date.now(); botones();
     }
-    const puede = () => { try { return pista().getCapabilities() || {}; } catch (e) { return {}; } };
-    async function ponerZoom(z) { try { const c = puede().zoom; if (!c || z * base < c.min || z * base > c.max) { zoom = 1; return; } await pista().applyConstraints({ advanced: [{ zoom: z * base }] }); zoom = z; } catch (e) { zoom = 1; } }
+    /** ¿se congeló? Una cámara viva nunca da dos imágenes idénticas (siempre hay algo de ruido): si no cambia ni un punto en 3 segundos, está trabada */
+    function congelada(img, ahora) {
+      if (!viva()) return true; let t = -1, luces = 0;
+      if (img) { const d = img.data, paso = Math.floor(d.length / 4 / 600) * 4 + 4; t = 0; for (let i = 0; i < d.length; i += paso) { t = (t * 31 + d[i] + d[i + 1] * 7 + d[i + 2] * 13) % 1000000007; if (d[i + 1] > 12) luces++; } }
+      if (t !== cuadro.t) { cuadro = { t: t, h: ahora }; return false; }
+      if ($('vid').paused && ahora - cuadro.h > 600) andar();
+      return ahora - cuadro.h > 3000 && !(img && !luces && revividas >= 2);      // toda negra puede ser que la estén tapando: se prueba dos veces y nada más
+    }
+    /** la imagen se congeló: se vuelve a abrir la cámara sin salir de la pantalla ni perder nada */
+    async function revivir(mia) {
+      const de = op; let mal = false; if (abriendo) return false; if (++revividas > 4) { falla({ name: 'Cortada' }); return false; }
+      abriendo = true; const espera = $('camMsg').textContent; msg('Retomando la cámara…');
+      try { soltar(); await encender(); if (op === de && mia === vuelta && st) { leyendo = true; msg(espera); } } catch (e) { if (op === de && mia === vuelta) { mal = true; falla(e); } }
+      finally { abriendo = false; if (document.hidden) soltar(); else if (op && (op !== de || (mia !== vuelta && !leyendo && !mal))) disparar(); }
+      return leyendo && op === de && mia === vuelta;
+    }
+    const puede = () => { try { return pista().getCapabilities() || {}; } catch (e) { return {}; } }, ajustes = () => { try { return pista().getSettings() || {}; } catch (e) { return {}; } };
+    async function ponerZoom(z) {
+      try {
+        const c = puede().zoom; if (!c || z * base < c.min || z * base > c.max) { zoom = 1; return; } const t = pista(), a = { advanced: [{ zoom: z * base }] };
+        await conTope(t.applyConstraints(a), 1500); zoom = z; const s = ajustes(); if (s.width && s.height && s.width * s.height < 9e5) await conTope(t.applyConstraints(Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 } }, a)), 1500);   // que el zoom no baje la definición
+      } catch (e) { zoom = 1; }
+    }
     function botones() {
       const c = viva() ? puede() : {};
-      $('camZoom').classList.toggle('oc', !(c.zoom && c.zoom.max >= 2 * base)); $('camZoom').textContent = zoom + '×';
+      $('camZoom').classList.toggle('oc', !(c.zoom && c.zoom.max >= 2 * base)); $('camZoom').textContent = String(zoom).replace('.', ',') + '×';
       $('camLuz').classList.toggle('oc', !c.torch); $('camLuz').classList.toggle('on', luz);
       $('camOtra').classList.toggle('oc', camaras.length < 2);
     }
     const mira = c => { const m = $('mira'); m.classList.remove('lee', 'bien', 'mal'); if (c) m.classList.add(c); };
-    const msg = t => { $('camMsg').textContent = t || ''; };
+    const msg = (t, chico) => { $('camMsg').textContent = t || ''; if (chico) { const s = document.createElement('small'); s.textContent = chico; $('camMsg').appendChild(s); } };
     function falla(e) {
       leyendo = false; vuelta++; mira(''); soltar(); botones();
       const n = e && e.name;
       msg(n === 'NotAllowedError' ? 'La cámara está bloqueada para esta app' : n === 'Cortada' ? 'Se cortó la cámara' : n === 'Lector' ? e.message : 'No se pudo abrir la cámara');
-      $('camBtn').textContent = n === 'NotAllowedError' ? 'Volver a pedir permiso' : 'Abrir la cámara de nuevo'; $('camFoto').classList.toggle('oc', n === 'Lector'); 
+      $('camBtn').classList.remove('sec'); $('camBtn').textContent = n === 'NotAllowedError' ? 'Volver a pedir permiso' : 'Abrir la cámara de nuevo'; $('camFoto').classList.toggle('oc', n === 'Lector');
     }
-    /** apretar el gatillo */
+    /** abre la cámara y empieza a leer */
     async function disparar() {
       if (!op || abriendo) return; abriendo = true;
       const de = op; sacando = false; $('camFoto').classList.add('oc'); $('camBtn').disabled = true; $('camBtn').textContent = 'Abriendo la cámara…'; msg('');
       try {
+        const lec = Lector.preparar(); lec.catch(() => {});
         await encender(); if (op !== de) return;
-        try { await prepararLector(); } catch (e) { throw Object.assign(e, { name: 'Lector' }); }
-        if (op !== de) return;
-        visto = {}; if (!op.seguido) $('camRes').innerHTML = ''; leyendo = true; desde = Date.now(); turno = cambios = 0; mira('lee'); msg(op.guia); boton(); ciclo(++vuelta);
+        try { await lec; } catch (e) { throw Object.assign(e, { name: 'Lector' }); }
+        if (op !== de) return; if (document.hidden) { soltar(); return; }     // se fue de la app mientras abría: al volver, arranca de nuevo
+        visto = {}; actual = ''; leyendo = true; desde = cuadro.h = Date.now(); revividas = 0; mira('lee'); msg(op.guia); boton(); ciclo(++vuelta);
       } catch (e) { if (op === de) falla(e); }
       finally { abriendo = false; $('camBtn').disabled = false; if (op && op !== de) disparar(); }   // se cerró y se volvió a abrir mientras arrancaba
     }
-    const boton = () => { const b = $('camBtn'); b.innerHTML = op.seguido ? 'Listo' : leyendo ? 'Buscando el código…' : IC.cod + 'Escanear otro'; b.classList.toggle('sec', !!(op.seguido || leyendo)); };
-    /** el pedazo de la imagen que se ve adentro del recuadro */
-    function recorte(todo) {   // todo: la imagen entera, por si el código quedó afuera del recuadro
+    const boton = () => { const b = $('camBtn'); b.innerHTML = leyendo ? (op.una ? 'Cancelar' : 'Listo') : IC.cod + 'Volver a la cámara'; b.classList.toggle('sec', leyendo); };
+    /** la franja del recuadro, de lado a lado de la pantalla: un código largo se lee aunque sobresalga */
+    function recorte() {
       const v = $('vid'), vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
       const a = $('camVis').getBoundingClientRect(), m = $('mira').getBoundingClientRect(); if (!a.width || !a.height) return null;
-      const s = Math.max(a.width / vw, a.height / vh), ox = (a.width - vw * s) / 2, oy = (a.height - vh * s) / 2, mx = m.width * .06, my = m.height * .06;
-      const x0 = Math.max(0, (m.left - a.left - mx - ox) / s), y0 = Math.max(0, (m.top - a.top - my - oy) / s);
-      const x1 = Math.min(vw, (m.right - a.left + mx - ox) / s), y1 = Math.min(vh, (m.bottom - a.top + my - oy) / s);
-      let w = Math.round(x1 - x0), h = Math.round(y1 - y0), X = x0, Y = y0; if (w < 20 || h < 20) return null;
-      if (todo) { X = Math.max(0, -ox / s); Y = Math.max(0, -oy / s); w = Math.round(vw - 2 * X); h = Math.round(vh - 2 * Y); }
-      const k = Math.min(1, 1600 / Math.max(w, h)); lienzo.width = Math.round(w * k); lienzo.height = Math.round(h * k);
-      const c = lienzo.getContext('2d', { willReadFrequently: true }); c.drawImage(v, X, Y, w, h, 0, 0, lienzo.width, lienzo.height);
-      return c.getImageData(0, 0, lienzo.width, lienzo.height);
+      const s = Math.max(a.width / vw, a.height / vh), ox = (a.width - vw * s) / 2, oy = (a.height - vh * s) / 2, my = m.height * .08;
+      const x0 = Math.max(0, -ox / s), x1 = vw - x0, y0 = Math.max(0, (m.top - a.top - my - oy) / s), y1 = Math.min(vh, (m.bottom - a.top + my - oy) / s);
+      const w = Math.round(x1 - x0), h = Math.round(y1 - y0); if (w < 20 || h < 20) return null;
+      const k = Math.min(1, 1300 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k); if (lienzo.width !== W) lienzo.width = W; if (lienzo.height !== H) lienzo.height = H;
+      const c = lienzo.getContext('2d', { willReadFrequently: true }); c.drawImage(v, x0, y0, w, h, 0, 0, W, H);
+      return c.getImageData(0, 0, W, H);
     }
-    const opciones = () => ({ formats: op.formatos, tryHarder: true, tryRotate: true, tryInvert: false, tryDownscale: true, maxNumberOfSymbols: 6 });
+    /** cada pasada prueba algo distinto (derecho, de costado, enfocando): cada una es rápida y entre varias cubren todo. El QR (etiquetas nuevas) y el EAN (para avisar que es un producto) se buscan de vez en cuando */
+    const opciones = n => ({ formats: op.qrAveces && n % 3 === 0 ? op.formatos.concat('QRCode', 'EAN-13') : op.formatos, tryHarder: true, tryRotate: n % 4 === 0, tryInvert: false, tryDownscale: true, maxNumberOfSymbols: 6 });
+    const tapada = () => !!document.querySelector('.velo, #traba');
     async function ciclo(mia) {
-      while (leyendo && op && mia === vuelta) {
-        let l = [];
-        try { const img = recorte(!op.seguido && ++turno % 3 === 0); if (img) l = (await ZXingWASM.readBarcodes(img, opciones())).map(leible).filter(Boolean); } catch (e) {}
-        if (!leyendo || !op || mia !== vuelta) return;
-        const ahora = Date.now();
-        if (op.seguido) {
-          l.forEach(x => {
-            if (op.vale && !op.vale(x.t, x.f)) return;
-            if (x.f !== 'QRCode') { const a = visto[x.t]; visto[x.t] = { n: a && ahora - a.h < 1000 ? a.n + 1 : 1, h: ahora }; if (visto[x.t].n < 2) return; }
-            const antes = ultimo[x.t] || 0; ultimo[x.t] = ahora; if (ahora - antes > 2500) entregar(x.t);
-          });
-        } else if (l.length) {
-          // el mismo código tiene que verse dos veces (en menos de 2,5 segundos); si hay varios en la imagen, gana el que está en la base
-          l.forEach(x => { const a = visto[x.t]; visto[x.t] = { n: a && ahora - a.h < 2500 ? a.n + 1 : 1, h: ahora }; });
-          const firmes = l.filter(x => visto[x.t].n >= (x.f === 'QRCode' ? 1 : 2)).sort((a, b) => centro(a) - centro(b));
-          const x = firmes.find(y => !op.sirve || op.sirve(y.t)) || firmes.find(y => visto[y.t].n >= 4);
-          if (x) { leyendo = false; vuelta++; entregar(x.t); if (op) boton(); return; }
+      let hubo = false, tapado = false, t10 = Date.now(); const sigue = () => leyendo && op && mia === vuelta;
+      while (sigue()) {
+        const t0 = Date.now();
+        if (tapada()) { tapado = true; await dormir(120); continue; }
+        if (tapado) { tapado = false; desde = cuadro.h = t0; visto = {}; Object.values(tomado).forEach(x => { x.h = t0; x.p = pasada; }); }   // lo que estaba enfrente no cuenta de nuevo al cerrar la ventana
+        let l = [], img = null; try { img = recorte(); } catch (e) {}
+        if (congelada(img, t0)) { if (!await revivir(mia)) return; desde = Date.now(); continue; }
+        if (img) {
+          try { l = (await Lector.leer(img, opciones(++pasada), [0, 2, 0, 4][pasada % 4])).map(leible).filter(Boolean); } catch (e) { await dormir(150); }
+          if (!sigue()) return;
+          if (pasada % 10 === 0) { ritmo = Math.round(1e4 / Math.max(1, Date.now() - t10)); t10 = Date.now(); }
         }
-        if (ahora - desde > 4000 && (!op.seguido || !Object.keys(ultimo).length)) {
-          desde = ahora; if (cambios > 0 || !lenteCerca()) msg('Alejá un poco el teléfono y mantenelo quieto');
-          if (cambios < 6) { if (!await otraLente(mia)) return; desde = Date.now(); }
-        }
-        await new Promise(z => setTimeout(z, 70));
+        const ahora = Date.now(); if (l.length) { hubo = true; revividas = 0; procesar(l, ahora); if (!sigue()) return; }
+        else if (!hubo && ahora - desde > 5000) { desde = ahora; const a = ajustes(); msg('Alejá un poco el teléfono, hasta que las barras se vean nítidas', 'v' + VERSION + ' · ' + $('vid').videoWidth + '×' + $('vid').videoHeight + ' · ' + ritmo + ' por segundo' + (Lector.aparte ? '' : ' · B') + ' · ' + (pista() && pista().label || '') + (a.zoom ? ' · ' + a.zoom + '×' : '')); }
+        await dormir(Math.max(25, 90 - (Date.now() - t0)));
       }
     }
     const centro = x => { const p = x.p; if (!p) return 0; const cx = (p.topLeft.x + p.bottomRight.x) / 2 - lienzo.width / 2, cy = (p.topLeft.y + p.bottomRight.y) / 2 - lienzo.height / 2; return cx * cx + cy * cy; };
+    /** qué se hace con lo que se ve en una imagen */
+    function procesar(l, ahora) {
+      const fuera = op.fuera || 1500, veces = t => { const a = visto[t], n = a && ahora - a.h < 1500 ? a.n + 1 : 1; visto[t] = { n: n, h: ahora, d: n > 1 ? a.d : ahora }; return n; };
+      const c = l.map(x => ({ t: x.t, f: x.f, k: op.clave ? op.clave(x.t) : x.t, ok: !op.vale || op.vale(x.t, x.f), d: centro(x) })).sort((a, b) => a.d - b.d);
+      // los que ya se tomaron y siguen a la vista no cuentan de nuevo: tienen que salir de la imagen
+      const sigueAhi = x => { const a = tomado[x.k]; return a && (ahora - a.h < fuera || pasada - a.p < 4); }, nuevos = [], quietos = new Set();
+      c.forEach(x => { if (x.ok && sigueAhi(x)) quietos.add(x.k); }); quietos.forEach(k => { tomado[k] = { h: ahora, p: pasada }; });
+      let buenos = c.filter(x => x.ok); if (op.central) buenos = buenos.slice(0, 1);          // con varios a la vista, vale el del centro
+      buenos.forEach(x => { if (quietos.has(x.k)) { if (op.central) { actual = x.k; actualH = ahora; } } else nuevos.push(x); });
+      for (const x of nuevos) {
+        if (veces(x.t) < (op.firme ? op.firme(x.t) : x.f === 'QRCode' ? 1 : 2)) continue;
+        if (op.central && actual && actual !== x.k && ahora - actualH < 350) continue;       // recién se fue el anterior: puede ser el de al lado
+        tomado[x.k] = { h: ahora, p: pasada }; actual = x.k; actualH = ahora; visto = {}; entregar(x.t); if (!op || !leyendo || tapada()) return;
+      }
+      if (buenos.length || ahora - actualH < 1500) return;
+      // solo hay códigos que no sirven: se avisa una vez, para que nunca quede mudo
+      const x = c.find(y => !y.ok); if (!x) return; if (sigueAhi(x)) { tomado[x.k] = { h: ahora, p: pasada }; return; }
+      if (veces(x.t) >= 4 && ahora - visto[x.t].d > 500) { tomado[x.k] = { h: ahora, p: pasada }; if (op.noVale) msg(op.noVale + ' (' + x.t.slice(0, 40) + ')'); else entregar(x.t); }
+    }
     let tMira = 0;
-    function entregar(t, foto) {
-      if (!foto && !cual && LS.get('lenteOk', '') !== lente) LS.set('lenteOk', lente);   // con esta lente lee: la próxima arranca acá
+    function entregar(t) {
       ultimoUso = Date.now(); const r = op.alLeer(t); if (!op) return;      // alLeer puede cerrar la cámara
-      mira(r && r.bien ? 'bien' : 'mal'); $('camRes').innerHTML = (r && r.html) || ''; $('camSub').textContent = op.sub(); if (!op.seguido) msg('');
-      clearTimeout(tMira); tMira = setTimeout(() => { if (op) mira(leyendo ? 'lee' : ''); }, 700);
+      mira(r && r.bien ? 'bien' : 'mal'); $('camRes').innerHTML = (r && r.html) || ''; $('camSub').textContent = op.sub(); msg(r && r.bien ? 'Seguí con el próximo' : '');
+      clearTimeout(tMira); tMira = setTimeout(() => { if (op) mira(leyendo ? 'lee' : ''); }, 600);
     }
     async function leerFoto(f) {
       sacando = false; if (!op) return; if (!f) { disparar(); return; } const de = op; leyendo = false; vuelta++; boton(); $('camBtn').disabled = true; msg('Leyendo la foto…');
       try {
-        await prepararLector(); let l = [];
-        for (const o of [{}, { tryInvert: true, binarizer: 'GlobalHistogram' }]) { l = (await ZXingWASM.readBarcodes(f, Object.assign(opciones(), o))).map(leible).filter(Boolean); if (l.length) break; }
+        await Lector.preparar(); let l = [];
+        for (const o of [{}, { tryInvert: true, binarizer: 'GlobalHistogram' }]) { l = (await Lector.leer(f, Object.assign(opciones(0), o))).map(leible).filter(Boolean); if (l.length) break; }
         if (op !== de) return;
-        const x = l.find(y => !op.sirve || op.sirve(y.t)) || l[0]; msg('');
+        const x = l.find(y => !op.vale || op.vale(y.t, y.f)) || l[0]; msg('');
         if (!x) { mira('mal'); msg('No se encontró ningún código en la foto. Acercate más y que salga derecho.'); sonar(false); return; }
-        entregar(x.t, true); if (op === de && op.seguido) disparar();
-      } catch (e) { if (op === de) msg(e.message || 'No se pudo leer la foto.'); }
-      finally { $('camBtn').disabled = false; if (op === de && !leyendo) $('camBtn').innerHTML = IC.cod + ($('camRes').innerHTML ? 'Escanear otro' : 'Volver a la cámara'); }
+        entregar(x.t);
+      } catch (e) { if (op === de) msg('No se pudo leer la foto.'); }
+      finally { $('camBtn').disabled = false; if (op === de && !leyendo) { boton(); $('camFoto').classList.remove('oc'); } }
     }
     const despierta = async si => { try { if (si && navigator.wakeLock) traba = await navigator.wakeLock.request('screen'); else if (!si && traba) { traba.release(); traba = null; } } catch (e) {} };
     $('camX').onclick = () => cerrar();
-    $('camBtn').onclick = () => { if (!op) return; if (op.seguido && leyendo) return cerrar(); if (!leyendo) disparar(); };
-    $('camFoto').onclick = () => { if (!op || abriendo) return; sacando = true; leyendo = false; vuelta++; soltar(); mira(''); msg(''); $('camBtn').innerHTML = IC.cod + 'Volver a la cámara'; $('foto').click(); };   // se suelta la cámara: el iPhone no la presta dos veces
+    $('camBtn').onclick = () => { if (!op) return; if (leyendo) cerrar(); else disparar(); };
+    $('camFoto').onclick = () => { if (!op || abriendo) return; sacando = true; leyendo = false; vuelta++; soltar(); mira(''); msg(''); boton(); $('foto').click(); };   // se suelta la cámara: el iPhone no la presta dos veces
     $('foto').addEventListener('cancel', () => { sacando = false; if (op) disparar(); });
     $('foto').onchange = () => { const f = $('foto').files[0]; $('foto').value = ''; leerFoto(f); };
-    $('camZoom').onclick = async () => { await ponerZoom(zoom >= 2 ? 1 : 2); botones(); };
-    $('camLuz').onclick = async () => { try { await pista().applyConstraints({ advanced: [{ torch: !luz }] }); luz = !luz; } catch (e) {} botones(); };
-    $('camOtra').onclick = () => { if (abriendo || camaras.length < 2) return; let act = ''; try { act = pista().getSettings().deviceId; } catch (e) {} const i = camaras.findIndex(d => d.deviceId === act); cual = camaras[(i + 1) % camaras.length].deviceId; vuelta++; leyendo = false; soltar(); disparar(); };
+    $('camZoom').onclick = async () => { const z = zoom >= 2 ? 1 : 2; await ponerZoom(z); if (op) op.zoom = zoom; botones(); };
+    $('camLuz').onclick = async () => { try { await conTope(pista().applyConstraints({ advanced: [{ torch: !luz }] }), 1500); luz = !luz; } catch (e) {} botones(); };
+    $('camOtra').onclick = () => { if (abriendo || camaras.length < 2) return; const act = ajustes().deviceId, i = camaras.findIndex(d => d.deviceId === act); cual = camaras[(i + 1) % camaras.length].deviceId; vuelta++; leyendo = false; soltar(); disparar(); };
     /** guarda la cámara lista un rato, para que el próximo escaneo abra al instante */
     function cerrar(yaMismo) {
       op = null; leyendo = false; vuelta++; $('cam').classList.remove('on'); despierta(false); clearTimeout(apagar);
-      if (yaMismo) soltar(); else if (st) apagar = setTimeout(soltar, 30000);
+      if (yaMismo) soltar(); else if (st) apagar = setTimeout(soltar, 60000);
     }
     return {
-      /** o = { titulo, sub: () => texto, guia, formatos, qr, zoom, seguido, sirve: t => bool, vale: (t, formato) => bool, alLeer: t => ({ bien, html }) } */
+      /** o = { titulo, sub: () => texto, guia, formatos, qr (recuadro cuadrado), qrAveces, zoom, una, central (vale el del centro), vale: (t, formato) => bool, noVale: aviso, clave: t => qué se cuenta,
+       *        firme: t => lecturas que hacen falta, fuera: ms fuera de la imagen para volver a contar, alLeer: t => ({ bien, html }) } */
       abrir(o) {
-        op = Object.assign({ sub: () => '', zoom: 1 }, o); ultimo = {}; visto = {};
+        op = Object.assign({ sub: () => '', zoom: 1 }, o); tomado = {}; visto = {}; actual = ''; actualH = 0;
         $('camTit').textContent = o.titulo; $('camSub').textContent = op.sub(); $('camRes').innerHTML = ''; $('mira').classList.toggle('qr', !!o.qr); mira('');
         $('cam').classList.add('on'); botones(); despierta(true); disparar();
       },
       cerrar, pintar(h) { if (op) $('camRes').innerHTML = h; }, sub() { if (op) $('camSub').textContent = op.sub(); },
-      pausar() { if (st) { leyendo = false; vuelta++; soltar(); } }, seguir() { if (sacando) return; if (op && abierta()) { if (op.seguido || !$('camRes').innerHTML) disparar(); else { mira(''); boton(); } } },
+      pausar() { if (st) { leyendo = false; vuelta++; soltar(); } }, seguir() { if (sacando) return; if (op && abierta()) { despierta(true); disparar(); } },
       get abierta() { return abierta(); }
     };
   })();
@@ -420,7 +486,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
       (aviso ? '<div class="av e">' + esc(aviso) + '</div>' : '') + '<button class="btn g esc" id="cxQr">' + IC.cod + 'Escanear el QR</button>' +
       '<div><label class="lab" for="cxT">O PEGÁ EL LINK DE LA WEB</label><input class="campo" id="cxT" style="font-size:16px;font-weight:500" placeholder="https://script.google.com/…/exec" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div><button class="btn sec" id="cxOk">Conectar</button>');
     const conectar = t => { const id = idDe(t); if (!id) return false; conexion = id; LS.set('conexion', id); pIngreso(); return true; };
-    $('cxQr').onclick = () => Cam.abrir({ titulo: 'QR de conexión', guia: 'Apuntá al QR de conexión', formatos: ['QRCode'], qr: true, zoom: 1, sirve: t => !!idDe(t),
+    $('cxQr').onclick = () => Cam.abrir({ titulo: 'QR de conexión', guia: 'Apuntá al QR de conexión', formatos: ['QRCode'], qr: true, una: true, zoom: 1, vale: t => !!idDe(t),
       alLeer: t => { if (idDe(t)) { sonar(true); Cam.cerrar(true); conectar(t); return { bien: true }; } sonar(false); return { bien: false, html: '<div class="av e">Ese QR no es el de conexión.</div>' }; } });
     $('cxOk').onclick = () => { if (!conectar($('cxT').value)) pConectar('Ese no es el link de la web. Tiene que terminar en /exec.'); };
   }
@@ -446,7 +512,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
         const r = await llamar('iniciarSesion', [u, c], { token: '' }); if (pantalla !== 'ingreso') return;
         if (!r || !r.token) throw new Falla('El servidor no respondió bien. Probá de nuevo.');
         ses = { token: r.token, u: r.u || u, nombre: r.nombre || u, rol: r.rol || '' }; LS.set('usuario', u); ultimoUso = Date.now(); ocultoDesde = 0;
-        actualizarBase(false).catch(() => {}); prepararLector().catch(() => {}); pInicio();
+        actualizarBase(false).catch(() => {}); Lector.preparar().catch(() => {}); pInicio();
       } catch (e) { if (pantalla !== 'ingreso') return; entrando = false; $('inOk').disabled = false; $('inOk').textContent = 'Ingresar'; $('inC').value = ''; msg(e.message + (e.red ? ' Probá de nuevo.' : '')); }
     };
   }
@@ -597,7 +663,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     let act = null;
     const ficha = () => act ? '<div class="res t1"><h4>✓ Agregado</h4><h3 class="mono" style="font-size:19px">' + esc(act.sku) + '</h3><p>' + esc(act.desc || 'Sin descripción') + '</p><div class="can" style="justify-content:space-between"><span class="mini" style="color:var(--suave)">En el bulto</span><span class="fila" style="gap:6px"><button data-c="-1" aria-label="Uno menos">−</button><button class="n" data-c="0" aria-label="Cantidad">' + act.q + '</button><button data-c="1" aria-label="Uno más">+</button></span></div></div>' : '';
     $('camRes').onclick = e => { const b = e.target.closest('[data-c]'); if (!b || !act) return; const d = Number(b.dataset.c), re = () => { pintarB(); Cam.pintar(ficha()); Cam.sub(); }; if (!d) return cambiarCantidad(act, re); act.q = Math.max(1, Math.min(9999, act.q + d)); guardarBor(); re(); };
-    Cam.abrir({ titulo: bor.pedido, sub: total, guia: 'Poné el código de barras adentro del recuadro', formatos: LINEALES, zoom: 2, sirve: t => !!resolver(t).sku,
+    Cam.abrir({ titulo: bor.pedido, sub: total, guia: 'Poné el código de barras adentro del recuadro', formatos: LINEALES, zoom: 2, central: true, vale: t => !!resolver(t).sku, clave: t => resolver(t).sku || t,
       alLeer: t => { const r = resolver(t); if (r.sku) { act = agregar(r.sku, 1); return { bien: true, html: ficha() }; } act = null; sonar(false); return { bien: false, html: '<div class="av e">✕ ' + esc(r.error) + '</div>' }; } });
   }
 
@@ -755,7 +821,7 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
     sonar(bien); guardarConteo(); pintarA(); return { bien };
   }
   function escanearEtiquetas() {
-    Cam.abrir({ titulo: 'Auditoría', seguido: true, qr: true, zoom: 1, guia: 'Apuntá al código de una etiqueta de cada pedido', formatos: ['QRCode', 'Code39', 'Code128'],
+    Cam.abrir({ titulo: 'Auditoría', zoom: 1.5, guia: 'Código de barras de una etiqueta de cada pedido', formatos: ['Code39', 'Code128'], qrAveces: true, fuera: 2500, noVale: 'Ese no es el código de la etiqueta',
       vale: (t, f) => f === 'QRCode' || esEtiqueta(t),
       sub: () => aud.items ? contados() + ' de ' + aud.items.length + ' pedidos' : 'Cargando el playón…',
       alLeer: t => { const r = leerEtq(t, true) || {}; return { bien: r.bien, html: aud.res }; } });
@@ -920,9 +986,10 @@ svg{ fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; strok
   function destrabar() { const d = $('traba'); if (d) d.remove(); }
   function escanearOla() {
     const c = esCarga(), etiqueta = esEtiqueta;
-    // la carga lee de a una (cada toque, un pedido): que un bulto de al lado no dispare la alarma. La auditoría lee de corrido
-    Cam.abrir({ titulo: c ? 'Carga de transporte' : 'Auditoría', seguido: !c, qr: true, zoom: 1, guia: c ? 'Apuntá a la etiqueta del pedido' : 'Apuntá al código de una etiqueta de cada pedido', formatos: ['QRCode', 'Code39', 'Code128'], sirve: etiqueta, vale: (t, f) => f === 'QRCode' || etiqueta(t),
-      sub: () => oa ? hechosDe(oa).size + ' de ' + oa.pedidos.length + ' pedidos' : '', alLeer: t => { const r = leerOla(t, false, !c); return { bien: r.bien, html: oRes }; } });
+    // en la carga vale solo la etiqueta del centro, y si no es de esta carga tiene que verse más veces: que un bulto de al lado no dispare la alarma
+    Cam.abrir({ titulo: c ? 'Carga de transporte' : 'Auditoría', central: c, zoom: 1.5, guia: c ? 'Código de barras de la etiqueta' : 'Código de barras de una etiqueta de cada pedido', formatos: ['Code39', 'Code128'], qrAveces: true, fuera: 2500, noVale: 'Ese no es el código de la etiqueta',
+      firme: t => c && oa && !buscarOla(t.toUpperCase().replace(/\s+/g, ''), oa.pedidos, hechosDe(oa)) ? 4 : 2, vale: (t, f) => f === 'QRCode' || etiqueta(t),
+      sub: () => oa ? hechosDe(oa).size + ' de ' + oa.pedidos.length + ' pedidos' : '', alLeer: t => { const r = leerOla(t, false, true); return { bien: r.bien, html: oRes }; } });
   }
   function olaAMano() {
     const v = ventana({ arriba: true, titulo: 'Escribir remito o pedido', si: 'Buscar', cuerpo: '<input class="campo may" placeholder="Ej: 15648 o NTS 3885" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search">', alSi: w => { const t = w.querySelector('input').value; if (!t.trim()) return false; leerOla(t, true); window.scrollTo(0, 0); } });
